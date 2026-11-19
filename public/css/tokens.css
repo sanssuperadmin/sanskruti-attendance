@@ -1,0 +1,6 @@
+/* Colours, radii, shadows – restyle the whole app from here */
+:root{--canvas:#e8e8ea;--card:#f2f2f3;--ink:#16161d;--muted:#8b8b95;--navy:#0f1030;--lime:#e1f55c;--lime-soft:#eef7b8;
+--green:#37e07a;--blue:#3b6ff5;--orange:#ff9f43;--yellow:#ffd84d;--red:#ff5a5f;--purple:#2a1a8a;--grey:#d6d6da;
+--r-lg:28px;--r-md:18px;--r-sm:12px;--shadow:0 10px 30px rgba(20,20,40,.08),inset 0 1px 0 #fff;--ease:cubic-bezier(.2,.8,.2,1);
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}body{background:#dcdcdf;color:var(--ink);min-height:100vh}
