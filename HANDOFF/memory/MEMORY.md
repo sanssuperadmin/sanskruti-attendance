@@ -13,7 +13,7 @@ Sanskruti attendance / leave / HR app for Sanskruti – An English Medium School
 Roles super_admin, admin, hr, principal, teacher; per-user rights. Google + password sign-in. Rupees only with `salary.view`. Uniform penalty optional (off). Sandwich rule setting `flag` (Excel-identical). Teachers may have no login.
 
 ## Done
-R1 backend (policy engine = Excel, 657 teacher-months parity). R2 UI shell, login, profile, PWA, memojis. R3 operations screens (this chat). 104 tests green.
+R1 backend (policy engine = Excel, 657 teacher-months parity). R2 UI shell, login, profile, PWA, memojis. R3 operations screens. R4 admin screens (Users & rights, Access, Settings, Calendar, Month close, Penalties, Reports redesign). 104 API tests + 72 browser checks green.
 
 ## Code map (Round 3)
 - `public/js/main.js` NAV array (k, icon, label, perms, `data` loads year report, `tab` = phone bottom bar, `own` = teacher-only page). Route `#/staff/<id>` loads `pages/staff-profile.js` (`ctx.param`).
@@ -32,4 +32,10 @@ R1 backend (policy engine = Excel, 657 teacher-months parity). R2 UI shell, logi
 - spell-ui / GSAP / Lottie / Spline: not usable (React or outside scripts blocked by CSP). Only CSS ideas borrowed.
 
 ## Open items
-Per-month staff roll (backend). Reports redesign, Settings/Users/Access screens (R4). Excel/PDF export, certificates, rollover, Health/Audit (R5). Final QA (R6). School photos 1-3.jpg and coloured header.png (owner optional). Real-device and real-Cloudflare testing.
+Per-month staff roll (backend). Richer My profile (not done in R4). Excel/PDF export, certificates, rollover, Health/Audit (R5). Final QA (R6). School photos 1-3.jpg and coloured header.png (owner optional). Real-device and real-Cloudflare testing.
+
+## Round 4 additions
+- Code map: `public/js/pages/{admin-users,admin-access,calendar,month-close,penalties,settings,report}.js`, CSS `public/css/pages-admin.css`. NAV items with `g: 'Admin'` get a sidebar heading (main.js).
+- Gotchas: `ev.currentTarget` is null after an `await` (capture the button first). `pkill -f devserver` kills your own shell; use `pkill -f "tests/devserv[e]r.mjs"` in its own call. The preview DB is in memory: restart the server before every `tests/e2e-round4.cjs` run. Re-visiting the same hash does not re-render: `pg.reload()` in tests. `GET /api/settings` is the only way for non-report users to read settings/months/holidays.
+- Rank rules (server): you manage only users of LOWER rank; you cannot grant a right you lack; nobody edits their own rights/role; Super Admin is untouchable. The UI mirrors this but the server decides.
+- Old Settings page's soft month "Locked" checkbox was removed from the UI (use Month close).

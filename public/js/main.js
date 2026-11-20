@@ -15,7 +15,12 @@ const NAV = [
   { k: 'staff', i: 'users', t: 'Staff', p: ['staff.view'], data: true, tab: true },
   { k: 'report', i: 'doc', t: 'Reports', p: ['reports.view'], data: true },
   { k: 'my-profile-data', i: 'shield', t: 'My record', p: ['self.view'], own: true },
-  { k: 'settings', i: 'gear', t: 'Settings', p: ['settings.edit'], data: true },
+  { k: 'admin-users', i: 'users', t: 'Users & rights', p: ['users.manage'], g: 'Admin' },
+  { k: 'admin-access', i: 'shield', t: 'Access requests', p: ['access.approve'], g: 'Admin' },
+  { k: 'calendar', i: 'cal', t: 'Calendar', p: ['calendar.edit'], g: 'Admin' },
+  { k: 'month-close', i: 'check', t: 'Month close', p: ['month.close'], g: 'Admin' },
+  { k: 'penalties', i: 'doc', t: 'Penalties', p: ['penalty.apply'], g: 'Admin' },
+  { k: 'settings', i: 'gear', t: 'Settings', p: ['settings.edit'], g: 'Admin' },
   { k: 'profile', i: 'user', t: 'My profile', p: null, tab: true },
 ];
 export const ctx = { data: null, month: null, me: null };
@@ -34,7 +39,7 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good 
 
 function renderShell() {
   const u = getUser(), first = esc((u.name || 'there').split(' ')[0]), links = allowed();
-  const navHtml = links.map((n) => `<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t}</span></a>`).join('');
+  let lastG = ''; const navHtml = links.map((n) => { const h = n.g && n.g !== lastG ? `<div class="grp">${n.g}</div>` : ''; lastG = n.g || lastG; return `${h}<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t}</span></a>`; }).join('');
   document.getElementById('app').innerHTML = `<div class="app">
    <aside class="side"><div class="logo"><img src="/assets/logo.svg" alt=""><div><b>Sanskruti</b><small>Staff attendance</small></div></div>
      <nav class="nav" aria-label="Main">${navHtml}</nav>

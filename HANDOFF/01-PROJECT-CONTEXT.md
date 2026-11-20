@@ -61,8 +61,8 @@ JWT_SECRET (32+ chars), SUPER_ADMIN_EMAIL, SUPER_ADMIN_USERNAME, SUPER_ADMIN_PAS
 ## Current state (update this section when you finish your round)
 - DONE (Round 1): secure backend, policy engine v2 matching the Excel, API tests.
 - DONE (Round 2): design system, responsive shell, login, profile (4 tabs), PWA, Tapback memoji avatars (public/assets/memojis).
-- DONE (Round 3): role-aware dashboard, attendance register (grid + phone day cards + history-month totals form), Leaves, Approvals inbox, Staff directory, Staff profile (tabs, timeline, notice/exit/rejoin, penalties), teacher self-service (My attendance, My record). 104 tests pass. See CHANGELOG-ROUND-3.md.
-- NOT DONE: Reports redesign, Settings/Users/Access screens (Round 4), Excel/PDF export, certificates, session rollover, Health/Errors/Audit pages (Round 5), final QA (Round 6).
-- Backend gaps known: per-month staff roll ("112 on roll" counts every staff row, not who was on roll that month); no certificate endpoint; no session rollover endpoint.
-- Round 3 changed ONE backend thing: GET /api/leaves and GET /api/leaves/balance/:id now also accept leave.approve (principal has no leave.apply). Tests added.
-- Memory: read HANDOFF/memory/MEMORY.md first. To continue, paste HANDOFF/CONTINUE-ROUND-4.md.
+- DONE (Round 3): role-aware dashboard, attendance register, Leaves, Approvals, Staff directory/profile, teacher self-service. See CHANGELOG-ROUND-3.md.
+- DONE (Round 4): Admin section: Users & rights (rights editor), Access requests + domains + domain rule, Settings (plain-words), Calendar, Month close, Penalties, Reports redesign. No backend change; 104 API tests + 72 browser checks (`tests/e2e-round4.cjs`) pass. See CHANGELOG-ROUND-4.md.
+- NOT DONE: richer "My profile" (Round 2 version still), Excel/PDF export, certificates, session rollover, Health/Errors/Audit pages (Round 5), final QA (Round 6).
+- Backend gaps known: per-month staff roll ("112 on roll" counts every staff row); no certificate endpoint; no session rollover endpoint.
+- Memory: read HANDOFF/memory/MEMORY.md first. To continue, paste HANDOFF/CONTINUE-ROUND-5.md.
