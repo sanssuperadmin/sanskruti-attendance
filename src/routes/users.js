@@ -11,7 +11,7 @@ export default {
     return json(us.map((u) => ({ ...row(u), overrides: Object.fromEntries(ov.filter((o) => o.user_id === u.id).map((o) => [o.perm, !!o.granted])) })));
   }],
   'POST /api/users': ['users.manage', async (req, env, actor) => {
-    const b = await body(req), role = b.role || 'teacher', name = clean(b.name, 80), email = clean(b.email, 120)?.toLowerCase(), un = (clean(b.username, 40) || email || '').toLowerCase();
+    const b = await body(req), role = b.role || 'teacher', name = clean(b.name, 80), email = clean(b.email, 120)?.toLowerCase() ?? null, un = (clean(b.username, 40) || email || '').toLowerCase();
     need(name && un, 'Name and username or email required'); need(ROLES.includes(role) && role !== 'super_admin', 'Invalid role'); need(RANK[actor.role] > RANK[role], 'You cannot create a user of that rank', 403);
     need(!email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 'Invalid email');
     if (b.staff_id) need(await env.DB.prepare('SELECT 1 x FROM staff WHERE id=?').bind(b.staff_id).first(), 'Staff record not found');

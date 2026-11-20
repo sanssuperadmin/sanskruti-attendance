@@ -60,6 +60,11 @@ export default {
     const unread = await env.DB.prepare('SELECT COUNT(*) c FROM notifications WHERE user_id=? AND read=0').bind(user.id).first('c');
     return json({ user: publicUser(user), staff, unread });
   }],
+  'GET /api/me/activity': [null, async (req, env, user) => { // the user's own recent actions, for the profile page
+    const rows = (await env.DB.prepare('SELECT at,action,detail FROM audit_log WHERE user=? ORDER BY id DESC LIMIT 30').bind(user.username).all()).results;
+    const row = await env.DB.prepare('SELECT last_login_at, created_at FROM users WHERE id=?').bind(user.id).first();
+    return json({ activity: rows, last_login_at: row?.last_login_at || null, created_at: row?.created_at || null });
+  }],
   'PUT /api/me': [null, async (req, env, user) => { const b = await body(req), n = clean(b.name, 80); need(n, 'Name required');
     await env.DB.prepare('UPDATE users SET name=? WHERE id=?').bind(n, user.id).run(); return json({ ok: true }); }],
   'POST /api/me/password': [null, async (req, env, user) => {

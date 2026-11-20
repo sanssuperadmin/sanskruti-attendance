@@ -1,6 +1,22 @@
-/* Colours, radii, shadows – restyle the whole app from here */
-:root{--canvas:#e8e8ea;--card:#f2f2f3;--ink:#16161d;--muted:#8b8b95;--navy:#0f1030;--lime:#e1f55c;--lime-soft:#eef7b8;
---green:#37e07a;--blue:#3b6ff5;--orange:#ff9f43;--yellow:#ffd84d;--red:#ff5a5f;--purple:#2a1a8a;--grey:#d6d6da;
---r-lg:28px;--r-md:18px;--r-sm:12px;--shadow:0 10px 30px rgba(20,20,40,.08),inset 0 1px 0 #fff;--ease:cubic-bezier(.2,.8,.2,1);
-font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box;margin:0}body{background:#dcdcdf;color:var(--ink);min-height:100vh}
+/* Design tokens – restyle the whole app from here. Dark theme = same names, new values. */
+:root{
+  --bg:#eef0f5;--surface:#fff;--surface-2:#f6f7fb;--line:#e3e5ee;--ink:#14153a;--muted:#6a6e86;
+  --navy:#14153a;--navy-2:#232560;--lime:#d9f245;--lime-ink:#2c3300;--lime-soft:#f0f8bd;
+  --green:#23c16b;--blue:#3b6ff5;--orange:#ff9f43;--yellow:#ffd84d;--red:#ef4b50;--purple:#2a1a8a;
+  --focus:#3b6ff5;--r-lg:22px;--r-md:14px;--r-sm:10px;
+  --shadow:0 1px 2px rgba(20,21,58,.05),0 8px 24px rgba(20,21,58,.06);--shadow-lg:0 24px 60px rgba(20,21,58,.18);
+  --ease:cubic-bezier(.2,.8,.2,1);--side:248px;--top:68px;
+  /* attendance cell colours */
+  --c-P-bg:#dcf8e8;--c-P:#0b8a3e;--c-L-bg:#ffe8cc;--c-L:#b85f00;--c-HD-bg:#fff3bd;--c-HD:#8a6d00;--c-BL-bg:#dce7ff;--c-BL:#1c47c4;--c-AA-bg:#ffdcde;--c-AA:#c0242a;
+  color-scheme:light;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif}
+:root[data-theme=dark]{
+  --bg:#0c0d24;--surface:#16183a;--surface-2:#1d2049;--line:#2b2e5c;--ink:#eceefb;--muted:#9a9ec4;
+  --lime-soft:#2c3310;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);--focus:#8fa8ff;
+  --c-P-bg:#12361f;--c-P:#59e08e;--c-L-bg:#3d2a10;--c-L:#ffb361;--c-HD-bg:#3a3411;--c-HD:#ffe074;--c-BL-bg:#1b2a5c;--c-BL:#9db8ff;--c-AA-bg:#4a1b20;--c-AA:#ff9094;
+  color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh;line-height:1.45;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

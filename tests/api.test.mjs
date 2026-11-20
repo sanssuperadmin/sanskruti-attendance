@@ -27,6 +27,9 @@ ok((await call('POST', '/api/auth/login', { body: { username: 'admin', password:
 console.log('3. Users, roles, rights');
 const mk = (b) => call('POST', '/api/users', { token: SA, body: b });
 const hr = await mk({ name: 'HR One', email: 'hr@example.com', username: 'hr1', role: 'hr', password: 'Hrpass123' }); ok(hr.s === 200, 'create HR', JSON.stringify(hr.j));
+const noMail = await mk({ name: 'No Email', username: 'nomail', role: 'teacher', password: 'Teach1234' }); ok(noMail.s === 200, 'create user without an email', JSON.stringify(noMail.j));
+const act = await call('GET', '/api/me/activity', { token: await login('nomail', 'Teach1234') }); ok(act.s === 200 && Array.isArray(act.j.activity) && act.j.activity.some((a) => a.action === 'login'), 'my activity lists own sign-in', JSON.stringify(act.j));
+ok((await call('GET', '/api/me/activity')).s === 401, 'my activity needs sign-in');
 ok((await mk({ name: 'Bad', username: 'bad', role: 'super_admin', password: 'Abcdefg1' })).s === 400, 'cannot create 2nd super admin');
 ok((await mk({ name: 'Weak', username: 'weak', role: 'hr', password: 'short' })).s === 400, 'weak password refused');
 const HR = await login('hr1', 'Hrpass123'); ok(!!HR, 'HR login');

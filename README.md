@@ -29,3 +29,6 @@ Open the URL → first screen creates the admin account. Local test: `npm run db
 
 ## Free-plan notes
 Workers free = 100k requests/day, D1 free = 5 GB. Password hashing cost is `ITER` in `src/lib/auth.js` – lower it if login hits the 10 ms CPU limit.
+
+## Local preview (no Cloudflare needed)
+`node --import ./tests/sql-loader.mjs tests/devserver.mjs` then open http://localhost:8787 (login admin / Test@12345). Data lives in memory only.
