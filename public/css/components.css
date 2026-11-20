@@ -6,7 +6,7 @@
 .dark{background:radial-gradient(circle at 50% 10%,#4a35c9,var(--purple) 55%,#110a3d);color:#fff;border-color:transparent}.dark h3{color:#fff;font-size:24px;text-align:center;font-weight:500}
 .btn{border:0;border-radius:12px;padding:11px 18px;font:600 14px inherit;font-family:inherit;background:var(--navy);color:#fff;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s,box-shadow .2s,opacity .2s;min-height:42px}
 .btn:hover{transform:translateY(-1px)}.btn:active{transform:none}.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
-:root[data-theme=dark] .btn{background:var(--navy-2)}
+:root[data-theme=dark] .btn:not(.lime):not(.ghost):not(.danger){background:var(--navy-2)}
 .btn.lime{background:var(--lime);color:var(--lime-ink)}.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}.btn.danger{background:var(--red);color:#fff}.btn svg{width:16px;height:16px}
 .btn.block{width:100%}
 .chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:8px 16px;cursor:pointer;font:500 13px inherit;font-family:inherit}.chip.on{background:var(--surface);box-shadow:var(--shadow)}
