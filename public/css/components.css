@@ -57,3 +57,4 @@ tr:hover td,tr:hover td.name{background:var(--surface-2)}td.name{display:flex;ga
 .err-page{min-height:100vh;display:grid;place-items:center;padding:20px}.err-page .card{max-width:440px;display:grid;gap:12px;text-align:center}
 
 .go+h3{padding-right:42px}@media(max-width:560px){.go{width:30px;height:30px;top:10px;right:10px}.go+h3{padding-right:34px}.card{padding:16px}.big{font-size:38px}}
+.avatar.mj{position:relative;overflow:hidden;line-height:1}.avatar.mj img{position:absolute;left:5%;bottom:-2%;width:90%;height:90%;object-fit:contain}
