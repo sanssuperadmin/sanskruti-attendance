@@ -1,0 +1,47 @@
+/* Round 3: operations screens. Uses tokens only, so dark mode and re-theming work automatically. */
+.box.wide{width:min(720px,100%)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.formgrid{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar input[type=search],.toolbar input[type=text]{flex:1;min-width:170px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font:600 13px inherit;font-family:inherit;padding:8px 13px;border-radius:11px;cursor:pointer;min-height:36px}.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.lock{display:inline-flex;gap:6px;align-items:center}
+/* spotlight hover on cards (pure CSS, no library) */
+.card.hov{transition:transform .2s var(--ease),box-shadow .2s}.card.hov:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+a.card{text-decoration:none;color:inherit;display:block}
+.stat-sub{display:flex;gap:6px;align-items:center;margin-top:6px}
+.list-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border:0}.list-row>div{min-width:0}.list-row b{display:block;overflow:hidden;text-overflow:ellipsis}
+.count-chip{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:13px;padding:0 8px;background:var(--lime);color:var(--lime-ink);font:700 12px inherit;font-family:inherit}
+.countdown{font:700 12px inherit;font-family:inherit;border-radius:9px;padding:3px 9px;background:var(--c-AA-bg);color:var(--c-AA)}
+/* register */
+#reg .tablewrap{max-height:calc(100vh - 290px);min-height:260px}
+#reg th.sticky2,#reg td.sticky2{position:sticky;left:190px;z-index:1;background:var(--surface);box-shadow:2px 0 0 var(--line)}#reg th.sticky2{background:var(--navy);z-index:3}
+#reg tr:hover td.sticky2{background:var(--surface-2)}
+#reg button.cell{border:0;font-family:inherit;padding:0}#reg .cell{width:34px;height:32px}
+#reg td.name{min-width:190px;max-width:190px}#reg td.name span.nm{overflow:hidden;text-overflow:ellipsis}
+#reg th.off,#reg td.offcol{background:var(--surface-2)}#reg th.rd{background:#8a3b3b}#reg th.rs::after{content:"";display:block;margin:2px auto 0;width:5px;height:5px;border-radius:50%;background:var(--yellow)}
+#reg th.today{background:var(--lime);color:var(--lime-ink)}
+.cell.saving{opacity:.55}.cell:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+@media(max-width:820px){#reg td.name,#reg th.name{min-width:130px;max-width:130px}#reg th.sticky2,#reg td.sticky2{left:130px}#reg .cell{width:38px;height:38px}}
+/* day cards (phone) */
+.daycards{display:grid;gap:10px}
+.dcard{display:grid;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.dcard .who{display:flex;gap:10px;align-items:center}.dcard .who b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pick button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.pick button.on.P{background:var(--c-P-bg);color:var(--c-P);border-color:var(--c-P)}.pick button.on.L{background:var(--c-L-bg);color:var(--c-L);border-color:var(--c-L)}
+.pick button.on.HD{background:var(--c-HD-bg);color:var(--c-HD);border-color:var(--c-HD)}.pick button.on.BL{background:var(--c-BL-bg);color:var(--c-BL);border-color:var(--c-BL)}.pick button.on.AA{background:var(--c-AA-bg);color:var(--c-AA);border-color:var(--c-AA)}
+.daynav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}.daynav b{font-size:16px;text-align:center}
+.manual input{width:64px;padding:8px;min-height:38px;text-align:center}.manual input.rem{width:160px;text-align:left}
+/* leaves / approvals */
+.leave-card{display:grid;gap:10px}.leave-card .top2{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hintbox{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;display:grid;gap:4px}
+.hintbox.warn{background:var(--c-L-bg);color:var(--c-L);border-color:transparent}
+.err{color:var(--red);font-size:13.5px;min-height:1em}
+/* staff */
+.pcard{display:grid;gap:10px;text-decoration:none;color:inherit}.pcard .row{padding:0}
+.stable td{text-align:left}.stable td.name{min-width:0;position:static;display:table-cell}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tl-type{font:700 11px inherit;font-family:inherit;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.warnbox{background:var(--c-AA-bg);color:var(--c-AA);border-radius:14px;padding:12px 14px;font-size:14px}
+.ministat{display:grid;gap:2px}.ministat b{font-size:26px;letter-spacing:-.5px}
+#reg td.name{display:table-cell}.nmw{display:flex;gap:10px;align-items:center;min-width:0}.nmw .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -11,7 +11,7 @@ const TYPES = ['CL', 'LWP', 'OTHER'], ctxFor = async (env, staffId, excludeId = 
 const monthsLocked = async (env, dates) => { for (const k of new Set(dates.map((d) => d.slice(0, 7)))) if ((await monthState(env, k + '-01')).locked) throw new HttpError(`${k} is closed/locked`, 423, 'LOCKED'); };
 const approvers = async (env) => (await env.DB.prepare("SELECT id FROM users WHERE status='active' AND role IN ('super_admin','admin','hr','principal')").all()).results;
 export default {
-  'GET /api/leaves': ['leave.apply', async (req, env, u) => {
+  'GET /api/leaves': [['leave.apply', 'leave.approve'], async (req, env, u) => {
     const q = new URL(req.url).searchParams, all = u.perms.has('leave.approve'), st = q.get('status'), sid = all ? q.get('staff_id') : u.staff_id;
     if (!all && !u.staff_id) return json([]);
     const w = [], b = []; if (sid) { w.push('l.staff_id=?'); b.push(sid); } if (st) { w.push('l.status=?'); b.push(st); }
@@ -50,7 +50,7 @@ export default {
     await env.DB.prepare("UPDATE leave_applications SET status='cancelled', decided_by=?, decided_at=CURRENT_TIMESTAMP WHERE id=?").bind(u.username, a.id).run();
     await audit(env, u, 'leave.cancel', `#${a.id}`, 'leave', a.id); return json({ ok: true });
   }],
-  'GET /api/leaves/balance/:staffId': ['leave.apply', async (req, env, u, p) => {
+  'GET /api/leaves/balance/:staffId': [['leave.apply', 'leave.approve'], async (req, env, u, p) => {
     need(+p.staffId === u.staff_id || u.perms.has('leave.approve'), 'Not allowed', 403);
     const c = await ctxFor(env, +p.staffId), ym = new Date().toISOString().slice(0, 7), { clEligible } = await import('../lib/policy.js');
     return json({ cl_eligible_now: clEligible(c.staff?.doj, new Date().toISOString().slice(0, 10), c.S), doj: c.staff?.doj || null, cl_per_month: c.S.cl_per_month, cl_used_this_month: c.approvedCL[ym] || 0, approved_cl_by_month: c.approvedCL });

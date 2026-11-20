@@ -1,7 +1,7 @@
 // Minimal service worker: makes the app installable and keeps the screens loading on a weak connection.
 // It never caches /api/ calls, so attendance data is always live and never stale or shared between users.
-const V = 'sk-shell-v2';
-const SHELL = ['/', '/css/tokens.css', '/css/layout.css', '/css/components.css', '/assets/logo.svg', '/manifest.webmanifest'];
+const V = 'sk-shell-v3';
+const SHELL = ['/', '/css/tokens.css', '/css/layout.css', '/css/components.css', '/css/pages-operations.css', '/assets/logo.svg', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

@@ -5,19 +5,25 @@ import { avatar } from './avatar.js';
 import { countUp, esc, toast, applyTheme, getTheme, setTheme, timeAgo, pwa, isInstalled } from './ui.js';
 
 // key, icon, label, rights needed (any of). null = everyone signed in. `data` = page needs the year data loaded.
+// tab:true = shown in the phone bottom bar (max 5); the rest live in the account menu on phones.
 const NAV = [
-  { k: 'dashboard', i: 'grid', t: 'Dashboard', p: ['reports.view', 'attendance.view'], data: true },
-  { k: 'daily', i: 'cal', t: 'Attendance', p: ['attendance.view'], data: true },
+  { k: 'dashboard', i: 'grid', t: 'Dashboard', p: null, tab: true },
+  { k: 'daily', i: 'cal', t: 'Attendance', p: ['attendance.view'], data: true, tab: true },
+  { k: 'approvals', i: 'check', t: 'Approvals', p: ['leave.approve'], tab: true },
+  { k: 'my-attendance', i: 'clock', t: 'My attendance', p: ['self.view'], own: true, tab: true },
+  { k: 'leaves', i: 'doc', t: 'Leaves', p: ['leave.apply'], tab: 'own' },
+  { k: 'staff', i: 'users', t: 'Staff', p: ['staff.view'], data: true, tab: true },
   { k: 'report', i: 'doc', t: 'Reports', p: ['reports.view'], data: true },
-  { k: 'staff', i: 'users', t: 'Staff', p: ['staff.view'], data: true },
+  { k: 'my-profile-data', i: 'shield', t: 'My record', p: ['self.view'], own: true },
   { k: 'settings', i: 'gear', t: 'Settings', p: ['settings.edit'], data: true },
-  { k: 'profile', i: 'user', t: 'My profile', p: null },
+  { k: 'profile', i: 'user', t: 'My profile', p: null, tab: true },
 ];
 export const ctx = { data: null, month: null, me: null };
 export const getUser = () => { try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; } };
 export const can = (p) => !p || [].concat(p).some((x) => (getUser().perms || []).includes(x));
 export async function reload() { ctx.data = await api('/report/year'); return ctx.data; }
-const allowed = () => NAV.filter((n) => can(n.p));
+const allowed = () => NAV.filter((n) => can(n.p) && !(n.own && can('attendance.view')));
+const tabs = () => { const a = allowed(), isT = !can('attendance.view'); return a.filter((n) => n.tab === true || (n.tab === 'own' && isT)).slice(0, 5); };
 const home = () => allowed()[0]?.k || 'profile';
 let shell = false, seq = 0;
 
@@ -39,7 +45,7 @@ function renderShell() {
       <div class="tools"><div class="pop"><button class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="true">${icon('bell')}<span class="dot" id="dot" hidden></span></button><div class="menu" id="bellMenu" hidden></div></div>
         <div class="pop"><button class="icon-btn" id="acct" aria-label="Account menu" aria-haspopup="true" style="padding:0;overflow:hidden">${avatar(u.name || 'User', 40, u.avatar_url)}</button><div class="menu" id="acctMenu" hidden style="width:min(260px,92vw)"></div></div></div></header>
     <main id="main" tabindex="-1"></main></div></div>
-   <nav class="tabbar" aria-label="Main">${(links.length > 5 ? links.filter((n) => n.k !== 'settings') : links).slice(0, 5).map((n) => `<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t.replace('My profile', 'Profile').replace('Attendance', 'Mark')}</span></a>`).join('')}</nav>`;
+   <nav class="tabbar" aria-label="Main">${tabs().map((n) => `<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t.replace('My profile', 'Profile').replace('My attendance', 'Mine').replace('Attendance', 'Mark')}</span></a>`).join('')}</nav>`;
   shell = true; wireMenus();
 }
 
@@ -57,7 +63,8 @@ function wireMenus() {
       document.getElementById('readAll')?.addEventListener('click', async () => { await api('/notifications/read-all', 'PUT'); setDot(0); bm.hidden = true; });
     } catch (x) { bm.innerHTML = `<div class="empty"><b>Could not load notifications</b>${esc(x.message)}</div>`; } };
   ac.onclick = () => { const open = am.hidden; closeAll(); am.hidden = !open; if (!open) return; const t = getTheme();
-    am.innerHTML = `<a href="#/profile">${icon('user', 18)} My profile</a>${can('settings.edit') ? `<a href="#/settings">${icon('gear', 18)} Settings</a>` : ''}<button id="thm">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', 18)} ${document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'} mode</button>
+    const inBar = new Set(tabs().map((n) => n.k));
+    am.innerHTML = `<a href="#/profile">${icon('user', 18)} My profile</a>${allowed().filter((n) => n.k !== 'profile' && !inBar.has(n.k)).map((n) => `<a href="#/${n.k}">${icon(n.i, 18)} ${n.t}</a>`).join('')}<button id="thm">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', 18)} ${document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'} mode</button>
       ${isInstalled() ? '' : `<button class="install ${pwa.prompt ? 'show' : ''}" id="inst">${icon('phone', 18)} Install app</button>`}<button id="so" style="color:var(--red)">${icon('out', 18)} Sign out</button>`;
     am.querySelector('#thm').onclick = () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); am.hidden = true; };
     am.querySelector('#inst')?.addEventListener('click', async () => { pwa.prompt.prompt(); pwa.prompt = null; am.hidden = true; });
@@ -73,11 +80,11 @@ function fail(el, e, retry) {
 
 async function route() {
   const my = ++seq, app = document.getElementById('app');
-  let page = (location.hash.slice(2) || '').split('?')[0];
+  const [page0, param] = (location.hash.slice(2) || '').split('?')[0].split('/'); let page = page0; ctx.param = param || null;
   if (!hasToken() || page === 'login') { shell = false; const m = await import('./pages/login.js'); return m.default(app); }
   if (!shell) renderShell();
   if (!ctx.me) { try { ctx.me = await api('/me'); localStorage.setItem('user', JSON.stringify(ctx.me.user)); setDot(ctx.me.unread || 0); } catch (e) { if (my !== seq) return; } }
-  if (!page || !allowed().some((n) => n.k === page)) { if (page && NAV.some((n) => n.k === page)) { /* known page, not allowed */ } else { location.replace('#/' + home()); return; } }
+  if (!page || !NAV.some((n) => n.k === page)) { location.replace('#/' + home()); return; }
   const nav = NAV.find((n) => n.k === page), main = document.getElementById('main');
   document.querySelectorAll('[data-k]').forEach((a) => { a.classList.toggle('on', a.dataset.k === page); a.setAttribute('aria-current', a.dataset.k === page ? 'page' : 'false'); });
   document.getElementById('pill').innerHTML = '';
@@ -87,7 +94,7 @@ async function route() {
   const go = async () => {
     try {
       if (nav.data && !ctx.data) await reload();
-      const mod = await import(`./pages/${page}.js`); if (my !== seq) return;
+      const mod = await import(`./pages/${page === 'staff' && ctx.param ? 'staff-profile' : page}.js`); if (my !== seq) return;
       main.innerHTML = ''; await mod.default(main, ctx); countUp(main); main.focus({ preventScroll: true }); scrollTo(0, 0);
     } catch (e) { if (my === seq) fail(main, e, go); }
   };

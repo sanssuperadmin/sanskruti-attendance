@@ -4,7 +4,7 @@ export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const fmt = (n) => (n == null || n === '' ? '–' : Number.isInteger(n) ? n : (+n).toFixed(1));
 export function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#toasts').append(t); setTimeout(() => t.remove(), 2600); }
 export function modal(html, onMount) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box">${html}</div>`;
-  m.onclick = (e) => e.target === m && m.remove(); document.body.append(m); onMount?.(m); return m; }
+  m.onclick = (e) => { if (e.target === m) m.remove(); }; document.body.append(m); onMount?.(m); return m; }
 export function countUp(root = document) { root.querySelectorAll('[data-count]').forEach((el) => { const to = +el.dataset.count, t0 = performance.now(), dec = el.dataset.dec ? 1 : 0;
   const tick = (t) => { const k = Math.min(1, (t - t0) / 1000), e = 1 - (1 - k) ** 3; el.textContent = (to * e).toFixed(dec); k < 1 && requestAnimationFrame(tick); }; requestAnimationFrame(tick); }); }
 export function ring(pct, size = 170) { const r = 70, c = 2 * Math.PI * r, col = pct >= 90 ? '#37e07a' : pct >= 75 ? '#ffd84d' : '#ff5a5f';

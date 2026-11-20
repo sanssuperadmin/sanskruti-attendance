@@ -130,4 +130,8 @@ ok(cnt('staff') === 112 && cnt('monthly_manual') === 657 && cnt('attendance') ==
 ok(old.raw.prepare('SELECT MAX(version) v FROM schema_version').get().v === 2, 'schema version recorded'); await ensureDb({ ...env, DB: old }); ok(true, 'second run is harmless');
 const e3 = { ...env, DB: { ...old }, SUPER_ADMIN_FORCE_RESET: '1', SUPER_ADMIN_PASSWORD: 'Reset@9876' }; const ens = (await import('../src/lib/initdb.js')); await ens.ensureDb(e3);
 ok(!!(await call('POST', '/api/auth/login', { body: { username: 'admin', password: 'Reset@9876' }, env: e3, ip: '5.5.5.5' })).j.token, 'forced password recovery works');
+// Round 3: a principal (leave.approve, no leave.apply) must be able to open the approvals inbox
+{ const pr = await mk({ name: 'Prin R3', username: 'princ3', role: 'principal', password: 'Princ12345' }); ok(pr.s === 200, 'create principal', JSON.stringify(pr.j)); const pt = await login('princ3', 'Princ12345');
+  ok((await call('GET', '/api/leaves?status=pending', { token: pt })).s === 200, 'principal can list leave applications'); ok((await call('GET', '/api/leaves/balance/1', { token: pt })).s === 200, 'principal can read a leave balance');
+  const tt = await login('nomail', 'Teach1234'); ok((await call('GET', '/api/leaves', { token: tt })).s === 200, 'teacher can still list own leaves'); ok((await call('GET', '/api/leaves/balance/1', { token: tt })).s === 403, 'teacher cannot read another balance'); }
 console.log(`\n${pass} checks passed, ${fails.length} failed ${fails.length ? '❌' : '✅'}`); process.exit(fails.length ? 1 : 0);
