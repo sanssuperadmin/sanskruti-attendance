@@ -11,7 +11,7 @@ export async function reload() { ctx.data = await api('/report/year'); return ct
 async function route() {
   const page = (location.hash.slice(2) || 'dashboard').split('?')[0], app = document.getElementById('app');
   if (!hasToken() || page === 'login') { const m = await import('./pages/login.js'); return m.default(app); }
-  if (!ctx.data) await reload();
+  if (!ctx.data) { try { await reload(); } catch (e) { app.innerHTML = `<div class="login"><div class="box"><h3>${e.message}</h3><p class="muted">Your account does not have access to this page yet. The personal portal for teachers arrives in the next update.</p><button class="btn" id="so">Sign out</button></div></div>`; document.getElementById('so').onclick = () => { setToken(null); location.hash = '#/login'; location.reload(); }; return; } }
   const logo = '<img src="/assets/logo.png" alt="" onerror="this.onerror=null;this.style.width=\'auto\';this.src=\'https://sanskrutischools.org/wp-content/uploads/2024/04/sanskruti-school-header.png\'">';
   app.innerHTML = `<div class="shell"><div class="topbar"><div class="brand">${logo}<span>Hey ${user().name?.split(' ')[0] || 'there'} 👋</span></div>
     <div class="pill" id="pill"></div><a class="btn ghost" id="out" title="Sign out" style="padding:10px">${icon('out', 18)}</a>${avatar(user().name || 'Admin', 40)}</div>
