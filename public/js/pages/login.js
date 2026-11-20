@@ -25,7 +25,7 @@ export default async function (app) {
   const eye = (id) => `<div class="pw"><input id="${id}" name="${id}" type="password" placeholder="Password" autocomplete="${needsSetup ? 'new-password' : 'current-password'}" required><button type="button" data-eye="${id}" aria-label="Show password">Show</button></div>`;
   app.innerHTML = `<div class="auth">
     <section class="art" aria-label="Sanskruti – An English Medium School">
-      <img class="hd" src="${HEADER}" alt="Sanskruti – An English Medium School" onerror="this.outerHTML='<div style=&quot;font-size:26px;font-weight:700&quot;>Sanskruti<br><small style=&quot;font-weight:400;font-size:15px;color:#c3c6ee&quot;>An English Medium School</small></div>'">
+      <img class="hd" src="/assets/header.png" alt="Sanskruti – An English Medium School" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='${HEADER}'}else{this.outerHTML='<div style=&quot;font-size:26px;font-weight:700&quot;>Sanskruti<br><small style=&quot;font-weight:400;font-size:15px;color:#c3c6ee&quot;>An English Medium School</small></div>'}">
       <div><h2>Every day on record, every teacher counted.</h2><p>Attendance, leave and monthly records for the whole staff, in one place.</p>
         <div class="photos" id="photos" aria-hidden="true" hidden></div></div>
       <small style="color:#9a9ec4">© ${new Date().getFullYear()} Sanskruti – An English Medium School</small>
@@ -44,7 +44,11 @@ export default async function (app) {
     </form></section></div>`;
   // show school photos only for files that exist (/assets/photos/1.jpg, 2.jpg, 3.jpg)
   Promise.all([1, 2, 3].map((n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(n); i.onerror = () => ok(0); i.src = `/assets/photos/${n}.jpg`; }))).then((r) => {
-    const have = r.filter(Boolean), box = document.getElementById('photos'); if (!box || !have.length) return;
+    const have = r.filter(Boolean), box = document.getElementById('photos'); if (!box) return;
+    if (!have.length) { const names = ['Anita Sharma', 'Rahul Verma', 'Pooja Patel', 'Imran Khan', 'Neha Joshi', 'Amit Rao'];
+      box.className = 'feat'; box.innerHTML = `<div class="stack">${names.map((n) => `<span>${avatar(n, 46)}</span>`).join('')}</div>
+        <div class="chip-row"><span>Mark a whole day in a few taps</span><span>Leave requests and approvals</span><span>Monthly records, ready to download</span></div>`; box.hidden = false; return; }
+    if (!have.length) return;
     box.innerHTML = have.map((n) => `<span style="background-image:url(/assets/photos/${n}.jpg)"></span>`).join(''); box.dataset.n = have.length; box.hidden = false; });
   const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
   f.querySelector('[data-eye]').onclick = (e) => { const i = f.querySelector('#password'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.target.textContent = show ? 'Hide' : 'Show'; e.target.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); };
