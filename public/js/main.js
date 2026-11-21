@@ -3,6 +3,7 @@ import { api, hasToken, setToken } from './api.js';
 import './img-fallback.js';
 import { icon } from './icons.js';
 import { avatar } from './avatar.js';
+import { openPalette } from './components/palette.js';
 import { countUp, esc, toast, applyTheme, getTheme, setTheme, timeAgo, pwa, isInstalled } from './ui.js';
 
 // key, icon, label, rights needed (any of). null = everyone signed in. `data` = page needs the year data loaded.
@@ -47,14 +48,14 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good 
 function renderShell() {
   const u = getUser(), first = esc((u.name || 'there').split(' ')[0]), links = allowed();
   let lastG = ''; const navHtml = links.map((n) => { const h = n.g && n.g !== lastG ? `<div class="grp">${n.g}</div>` : ''; lastG = n.g || lastG; return `${h}<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t}</span></a>`; }).join('');
-  document.getElementById('app').innerHTML = `<button type="button" class="skip" id="skip">Skip to main content</button><div class="app">
-   <aside class="side"><div class="logo"><img src="/assets/logo.svg" alt=""><div><b>Sanskruti</b><small>Staff attendance</small></div></div>
+  document.getElementById('app').innerHTML = `<button type="button" class="skip" id="skip">Skip to main content</button><div class="app${localStorage.getItem('sideCompact') === '1' ? ' compact' : ''}">
+   <aside class="side"><div class="logo"><img src="/assets/logo.svg" alt=""><div><b>Sanskruti</b><small>Staff attendance</small></div><button type="button" class="side-toggle" id="sideTog" aria-label="Collapse sidebar" aria-pressed="false">${icon('left', 16)}</button></div>
      <nav class="nav" aria-label="Main menu">${navHtml}</nav>
      <a class="me" href="#/profile">${avatar(u.name || 'User', 38, u.avatar_url)}<span><b>${esc(u.name || '')}</b><small>${esc((u.role || '').replace('_', ' '))}</small></span></a></aside>
    <div class="main-col">
     <header class="top"><div class="hello">${avatar(u.name || 'User', 38, u.avatar_url)}<b class="wave-name">${greeting()}, ${first} <span class="wave" aria-hidden="true">👋</span></b></div>
       <div class="pill" id="pill"></div>
-      <div class="tools"><div class="pop"><button class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">${icon('bell')}<span class="dot" id="dot" hidden></span></button><div class="menu" id="bellMenu" hidden></div></div>
+      <div class="tools"><button type="button" class="search-btn" id="searchBtn" aria-label="Search pages and staff (Ctrl K)" aria-keyshortcuts="Control+K Meta+K">${icon('search', 17)}<span>Search…</span><kbd aria-hidden="true">Ctrl K</kbd></button><div class="pop"><button class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">${icon('bell')}<span class="dot" id="dot" hidden></span></button><div class="menu" id="bellMenu" hidden></div></div>
         <div class="pop"><button class="icon-btn" id="acct" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" style="padding:0;overflow:hidden">${avatar(u.name || 'User', 40, u.avatar_url)}</button><div class="menu" id="acctMenu" hidden style="width:min(260px,92vw)"></div></div></div></header>
     <main id="main" tabindex="-1"></main></div></div>
    <nav class="tabbar" aria-label="Quick tabs">${tabs().map((n) => `<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t.replace('My profile', 'Profile').replace('My attendance', 'Mine').replace('Attendance', 'Mark')}</span></a>`).join('')}</nav>`;
@@ -69,6 +70,11 @@ function wireMenus() {
   // Scrollable tables must be reachable by keyboard (arrow keys scroll them once focused)
   const fixWraps = () => document.querySelectorAll('.tablewrap:not([tabindex])').forEach((w) => { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Table, scrolls sideways'); });
   new MutationObserver(fixWraps).observe(document.getElementById('main'), { childList: true, subtree: true }); fixWraps();
+  const app = document.querySelector('.app'), tog = document.getElementById('sideTog');
+  const setC = (c) => { app.classList.toggle('compact', c); tog.setAttribute('aria-pressed', String(c)); tog.setAttribute('aria-label', c ? 'Expand sidebar' : 'Collapse sidebar'); try { localStorage.setItem('sideCompact', c ? '1' : '0'); } catch {} };
+  setC(app.classList.contains('compact')); tog.onclick = () => setC(!app.classList.contains('compact'));
+  document.querySelectorAll('.nav a').forEach((a) => { a.title = a.textContent.trim(); });
+  document.getElementById('searchBtn').onclick = showPalette;
   document.getElementById('skip').onclick = () => { const m = document.getElementById('main'); m.focus(); m.scrollIntoView({ block: 'start' }); };
   bell.onclick = async () => { const open = bm.hidden; closeAll(); bm.hidden = !open; bell.setAttribute('aria-expanded', String(open)); if (!open) return;
     bm.innerHTML = '<div class="empty">Loading…</div>';
@@ -86,6 +92,12 @@ function wireMenus() {
     am.querySelector('#inst')?.addEventListener('click', async () => { pwa.prompt.prompt(); pwa.prompt = null; am.hidden = true; });
     am.querySelector('#so').onclick = signOut; };
 }
+function showPalette() {
+  const dark = () => document.documentElement.dataset.theme === 'dark';
+  openPalette({ pages: allowed().map((n) => ({ k: n.k, i: n.i, t: n.t, g: n.g })), staff: can('staff.view') && ctx.data ? ctx.data.staff.map((x) => ({ id: x.id, name: x.name, designation: x.designation })) : [],
+    actions: [{ t: dark() ? 'Switch to light mode' : 'Switch to dark mode', i: dark() ? 'sun' : 'moon', run: () => setTheme(dark() ? 'light' : 'dark') }, { t: 'Sign out', i: 'out', run: signOut }] });
+}
+if (!window.__palKey) { window.__palKey = true; addEventListener('keydown', (e) => { if (!hasToken() || !shell) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable; if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) { if (document.querySelector('.modal')) return; e.preventDefault(); showPalette(); } }); }
 const setDot = (n) => { const d = document.getElementById('dot'); if (d) { d.hidden = !n; d.textContent = n > 9 ? '9+' : n; } };
 
 function fail(el, e, retry) {
