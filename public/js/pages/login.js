@@ -25,7 +25,7 @@ export default async function (app) {
   const eye = (id) => `<div class="pw"><input id="${id}" name="${id}" type="password" placeholder="Password" autocomplete="${needsSetup ? 'new-password' : 'current-password'}" required><button type="button" data-eye="${id}" aria-label="Show password">Show</button></div>`;
   app.innerHTML = `<div class="auth">
     <section class="art" aria-label="Sanskruti – An English Medium School">
-      <img class="hd" src="/assets/header.png" alt="Sanskruti – An English Medium School" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='${HEADER}'}else{this.outerHTML='<div style=&quot;font-size:26px;font-weight:700&quot;>Sanskruti<br><small style=&quot;font-weight:400;font-size:15px;color:#c3c6ee&quot;>An English Medium School</small></div>'}">
+      <img class="hd" src="/assets/header.png" alt="Sanskruti – An English Medium School" data-fb="header" data-alt-src="${HEADER}">
       <div><h2>Every day on record, every teacher counted.</h2><p>Attendance, leave and monthly records for the whole staff, in one place.</p>
         <div class="photos" id="photos" aria-hidden="true" hidden></div></div>
       <small style="color:#9a9ec4">© ${new Date().getFullYear()} Sanskruti – An English Medium School</small>

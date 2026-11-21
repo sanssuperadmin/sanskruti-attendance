@@ -15,8 +15,11 @@ import calendar from './routes/calendar.js';
 import settings from './routes/settings.js';
 import report from './routes/report.js';
 import system from './routes/system.js';
+import certificates from './routes/certificates.js';
+import session from './routes/session.js';
+import exportData from './routes/export.js';
 
-const table = Object.entries({ ...auth, ...users, ...access, ...staff, ...attendance, ...leaves, ...penalties, ...calendar, ...settings, ...report, ...system }).map(([k, [perm, fn]]) => {
+const table = Object.entries({ ...auth, ...users, ...access, ...staff, ...attendance, ...leaves, ...penalties, ...calendar, ...settings, ...report, ...system, ...certificates, ...session, ...exportData }).map(([k, [perm, fn]]) => {
   const [method, path] = k.split(' ');
   return { method, perm, fn, key: k, re: new RegExp('^' + path.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$') };
 });

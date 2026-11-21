@@ -7,5 +7,5 @@ export function avatar(name = '?', size = 36, url = '') {
   if (url && /^https:\/\//.test(url)) return `<img class="avatar" width="${size}" height="${size}" src="${url.replace(/"/g, '')}" referrerpolicy="no-referrer" alt="">`;
   const h = hash(String(name).toLowerCase().trim()), n = (h % MEMOJI_COUNT) + 1, bg = COLORS[(h >>> 8) % COLORS.length], flip = (h >>> 20) % 2 ? 'transform:scaleX(-1)' : '';
   const ini = String(name).split(' ').map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase().replace(/[<>&"']/g, '');
-  return `<span class="avatar mj" style="width:${size}px;height:${size}px;background:${bg};font-size:${size / 2.8}px;color:transparent"><img src="/assets/memojis/${n}.webp" alt="" loading="lazy" decoding="async" style="${flip}" onerror="this.parentNode.style.color='#fff';this.remove()">${ini}</span>`;
+  return `<span class="avatar mj" style="width:${size}px;height:${size}px;background:${bg};font-size:${size / 2.8}px;color:transparent"><img src="/assets/memojis/${n}.webp" alt="" loading="lazy" decoding="async" style="${flip}" data-fb="avatar">${ini}</span>`;
 }

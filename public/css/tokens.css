@@ -1,13 +1,13 @@
 /* Design tokens – restyle the whole app from here. Dark theme = same names, new values. */
 :root{
-  --bg:#eef0f5;--surface:#fff;--surface-2:#f6f7fb;--line:#e3e5ee;--ink:#14153a;--muted:#6a6e86;
+  --bg:#eef0f5;--surface:#fff;--surface-2:#f6f7fb;--line:#e3e5ee;--ink:#14153a;--muted:#5f6380;
   --navy:#14153a;--navy-2:#232560;--lime:#d9f245;--lime-ink:#2c3300;--lime-soft:#f0f8bd;
   --green:#23c16b;--blue:#3b6ff5;--orange:#ff9f43;--yellow:#ffd84d;--red:#ef4b50;--purple:#2a1a8a;
   --focus:#3b6ff5;--r-lg:22px;--r-md:14px;--r-sm:10px;
   --shadow:0 1px 2px rgba(20,21,58,.05),0 8px 24px rgba(20,21,58,.06);--shadow-lg:0 24px 60px rgba(20,21,58,.18);
   --ease:cubic-bezier(.2,.8,.2,1);--side:248px;--top:68px;
   /* attendance cell colours */
-  --c-P-bg:#dcf8e8;--c-P:#0b8a3e;--c-L-bg:#ffe8cc;--c-L:#b85f00;--c-HD-bg:#fff3bd;--c-HD:#8a6d00;--c-BL-bg:#dce7ff;--c-BL:#1c47c4;--c-AA-bg:#ffdcde;--c-AA:#c0242a;
+  --c-P-bg:#dcf8e8;--c-P:#087535;--c-L-bg:#ffe8cc;--c-L:#9a5000;--c-HD-bg:#fff3bd;--c-HD:#7a6000;--c-BL-bg:#dce7ff;--c-BL:#1c47c4;--c-AA-bg:#ffdcde;--c-AA:#c0242a;
   color-scheme:light;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif}
 :root[data-theme=dark]{

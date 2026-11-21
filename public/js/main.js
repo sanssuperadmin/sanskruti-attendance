@@ -1,5 +1,6 @@
 // App shell + router. To add a page: create js/pages/x.js (export default async function(el, ctx)) and add it to NAV.
 import { api, hasToken, setToken } from './api.js';
+import './img-fallback.js';
 import { icon } from './icons.js';
 import { avatar } from './avatar.js';
 import { countUp, esc, toast, applyTheme, getTheme, setTheme, timeAgo, pwa, isInstalled } from './ui.js';
@@ -21,6 +22,12 @@ const NAV = [
   { k: 'month-close', i: 'check', t: 'Month close', p: ['month.close'], g: 'Admin' },
   { k: 'penalties', i: 'doc', t: 'Penalties', p: ['penalty.apply'], g: 'Admin' },
   { k: 'settings', i: 'gear', t: 'Settings', p: ['settings.edit'], g: 'Admin' },
+  { k: 'certificates', i: 'doc', t: 'Certificates', p: ['staff.exit'], g: 'Admin' },
+  { k: 'session', i: 'cal', t: 'New session', p: ['settings.edit'], g: 'Admin' },
+  { k: 'health', i: 'shield', t: 'Health', p: ['health.view'], g: 'Admin' },
+  { k: 'errors', i: 'bell', t: 'Errors', p: ['health.view'], g: 'Admin' },
+  { k: 'audit', i: 'clock', t: 'Audit log', p: ['audit.view'], g: 'Admin' },
+  { k: 'backup', i: 'down', t: 'Backup', p: ['backup.run'], g: 'Admin' },
   { k: 'profile', i: 'user', t: 'My profile', p: null, tab: true },
 ];
 export const ctx = { data: null, month: null, me: null };
@@ -40,26 +47,30 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good 
 function renderShell() {
   const u = getUser(), first = esc((u.name || 'there').split(' ')[0]), links = allowed();
   let lastG = ''; const navHtml = links.map((n) => { const h = n.g && n.g !== lastG ? `<div class="grp">${n.g}</div>` : ''; lastG = n.g || lastG; return `${h}<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t}</span></a>`; }).join('');
-  document.getElementById('app').innerHTML = `<div class="app">
+  document.getElementById('app').innerHTML = `<button type="button" class="skip" id="skip">Skip to main content</button><div class="app">
    <aside class="side"><div class="logo"><img src="/assets/logo.svg" alt=""><div><b>Sanskruti</b><small>Staff attendance</small></div></div>
-     <nav class="nav" aria-label="Main">${navHtml}</nav>
+     <nav class="nav" aria-label="Main menu">${navHtml}</nav>
      <a class="me" href="#/profile">${avatar(u.name || 'User', 38, u.avatar_url)}<span><b>${esc(u.name || '')}</b><small>${esc((u.role || '').replace('_', ' '))}</small></span></a></aside>
    <div class="main-col">
     <header class="top"><div class="hello">${avatar(u.name || 'User', 38, u.avatar_url)}<b class="wave-name">${greeting()}, ${first} <span class="wave" aria-hidden="true">👋</span></b></div>
       <div class="pill" id="pill"></div>
-      <div class="tools"><div class="pop"><button class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="true">${icon('bell')}<span class="dot" id="dot" hidden></span></button><div class="menu" id="bellMenu" hidden></div></div>
-        <div class="pop"><button class="icon-btn" id="acct" aria-label="Account menu" aria-haspopup="true" style="padding:0;overflow:hidden">${avatar(u.name || 'User', 40, u.avatar_url)}</button><div class="menu" id="acctMenu" hidden style="width:min(260px,92vw)"></div></div></div></header>
+      <div class="tools"><div class="pop"><button class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">${icon('bell')}<span class="dot" id="dot" hidden></span></button><div class="menu" id="bellMenu" hidden></div></div>
+        <div class="pop"><button class="icon-btn" id="acct" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" style="padding:0;overflow:hidden">${avatar(u.name || 'User', 40, u.avatar_url)}</button><div class="menu" id="acctMenu" hidden style="width:min(260px,92vw)"></div></div></div></header>
     <main id="main" tabindex="-1"></main></div></div>
-   <nav class="tabbar" aria-label="Main">${tabs().map((n) => `<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t.replace('My profile', 'Profile').replace('My attendance', 'Mine').replace('Attendance', 'Mark')}</span></a>`).join('')}</nav>`;
+   <nav class="tabbar" aria-label="Quick tabs">${tabs().map((n) => `<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t.replace('My profile', 'Profile').replace('My attendance', 'Mine').replace('Attendance', 'Mark')}</span></a>`).join('')}</nav>`;
   shell = true; wireMenus();
 }
 
 function wireMenus() {
   const bell = document.getElementById('bell'), bm = document.getElementById('bellMenu'), ac = document.getElementById('acct'), am = document.getElementById('acctMenu');
-  const closeAll = () => { bm.hidden = true; am.hidden = true; };
+  const closeAll = () => { bm.hidden = true; am.hidden = true; bell.setAttribute('aria-expanded', 'false'); ac.setAttribute('aria-expanded', 'false'); };
   document.addEventListener('click', (e) => { if (!e.target.closest('.pop')) closeAll(); });
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && closeAll());
-  bell.onclick = async () => { const open = bm.hidden; closeAll(); bm.hidden = !open; if (!open) return;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('.modal')) { const was = !bm.hidden ? bell : !am.hidden ? ac : null; closeAll(); was?.focus(); } });
+  // Scrollable tables must be reachable by keyboard (arrow keys scroll them once focused)
+  const fixWraps = () => document.querySelectorAll('.tablewrap:not([tabindex])').forEach((w) => { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Table, scrolls sideways'); });
+  new MutationObserver(fixWraps).observe(document.getElementById('main'), { childList: true, subtree: true }); fixWraps();
+  document.getElementById('skip').onclick = () => { const m = document.getElementById('main'); m.focus(); m.scrollIntoView({ block: 'start' }); };
+  bell.onclick = async () => { const open = bm.hidden; closeAll(); bm.hidden = !open; bell.setAttribute('aria-expanded', String(open)); if (!open) return;
     bm.innerHTML = '<div class="empty">Loading…</div>';
     try { const list = await api('/notifications');
       bm.innerHTML = list.length ? `<div class="row" style="padding:6px 12px"><b>Notifications</b><span class="spacer"></span><button id="readAll" style="width:auto;padding:6px 10px;font-weight:600">Mark all read</button></div>` +
@@ -67,7 +78,7 @@ function wireMenus() {
         : '<div class="empty"><b>You are all caught up</b>Leave decisions and reminders will show up here.</div>';
       document.getElementById('readAll')?.addEventListener('click', async () => { await api('/notifications/read-all', 'PUT'); setDot(0); bm.hidden = true; });
     } catch (x) { bm.innerHTML = `<div class="empty"><b>Could not load notifications</b>${esc(x.message)}</div>`; } };
-  ac.onclick = () => { const open = am.hidden; closeAll(); am.hidden = !open; if (!open) return; const t = getTheme();
+  ac.onclick = () => { const open = am.hidden; closeAll(); am.hidden = !open; ac.setAttribute('aria-expanded', String(open)); if (!open) return; const t = getTheme();
     const inBar = new Set(tabs().map((n) => n.k));
     am.innerHTML = `<a href="#/profile">${icon('user', 18)} My profile</a>${allowed().filter((n) => n.k !== 'profile' && !inBar.has(n.k)).map((n) => `<a href="#/${n.k}">${icon(n.i, 18)} ${n.t}</a>`).join('')}<button id="thm">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', 18)} ${document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'} mode</button>
       ${isInstalled() ? '' : `<button class="install ${pwa.prompt ? 'show' : ''}" id="inst">${icon('phone', 18)} Install app</button>`}<button id="so" style="color:var(--red)">${icon('out', 18)} Sign out</button>`;
@@ -105,6 +116,11 @@ async function route() {
   };
   await go();
 }
+// Browser errors are reported to the Errors page (rate limited by the server; never blocks the app).
+let sent = 0;
+const reportErr = (message, stack) => { if (!hasToken() || sent >= 5 || !message || /Cannot reach the server|ResizeObserver|Script error/i.test(message)) return; sent++; api('/errors', 'POST', { route: location.hash, message: String(message), stack: String(stack || '') }).catch(() => {}); };
+addEventListener('error', (e) => reportErr(e.message, e.error?.stack));
+addEventListener('unhandledrejection', (e) => reportErr(e.reason?.message || e.reason, e.reason?.stack));
 addEventListener('hashchange', route);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => getTheme() === 'auto' && applyTheme());
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

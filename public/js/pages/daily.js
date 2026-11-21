@@ -23,7 +23,7 @@ export default async function (el, ctx) {
   const redraw = () => { el.innerHTML = ''; return import('./daily.js').then((m) => m.default(el, ctx)); };
   const go = (d) => () => { ctx.month = keys[i + d] || key; redraw(); };
 
-  el.innerHTML = `<div id="reg"><div class="h1">Attendance<span class="spacer"></span>${history ? '' : `<div class="seg" role="tablist" aria-label="View"><button data-v="grid" class="${st.view === 'grid' ? 'on' : ''}">Month grid</button><button data-v="day" class="${st.view === 'day' ? 'on' : ''}">Day cards</button></div>`}</div>
+  el.innerHTML = `<div id="reg"><div class="h1">Attendance<span class="spacer"></span>${history ? '' : `<div class="seg" role="group" aria-label="View"><button data-v="grid" class="${st.view === 'grid' ? 'on' : ''}">Month grid</button><button data-v="day" class="${st.view === 'day' ? 'on' : ''}">Day cards</button></div>`}</div>
    <div class="toolbar"><button class="btn ghost" id="pv" aria-label="Previous month" ${i < 1 ? 'disabled' : ''}>${icon('left', 16)}</button><b style="min-width:150px;text-align:center">${monthLabel(key)}</b><button class="btn ghost" id="nx" aria-label="Next month" ${i >= keys.length - 1 ? 'disabled' : ''}>${icon('right', 16)}</button>
      ${locked ? `<span class="badge bad lock">${icon('shield', 14)} Month closed (read-only)</span>` : !canMark ? '<span class="badge">View only</span>' : ''}${history ? '<span class="badge warn">History month: totals only</span>' : ''}
      <span class="spacer"></span>${history ? '' : `<input type="search" id="q" placeholder="Search name" aria-label="Search by name" value="${esc(st.q)}"><select id="des" aria-label="Designation">${opts([['', 'All designations'], 'PGT', 'TGT', 'PRT', 'Nursery', 'Other'], st.des)}</select>`}</div>
