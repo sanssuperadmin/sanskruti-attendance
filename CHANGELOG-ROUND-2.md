@@ -37,3 +37,8 @@
 1. Wait for the Cloudflare build to succeed, then hard-refresh (Ctrl+Shift+R). If the old look stays, close and reopen the tab once (the new service worker takes over).
 2. Delete `SUPER_ADMIN_FORCE_RESET` and the old `qwerty...` secret in Cloudflare if you have not yet.
 3. Test on your phone: login, bottom bar, profile, dark mode.
+
+## Update 2 (after first deploy)
+- Dark-mode lime buttons were invisible: fixed in `components.css`.
+- Login: shows a staff avatar panel when no school photos exist; logo tries `/assets/header.png` first.
+- Avatars now use the Tapback Memojis set (MIT): 58 faces bundled in `public/assets/memojis/` (460 KB), picked by name so each person always gets the same face and colour. No outside service, works offline.

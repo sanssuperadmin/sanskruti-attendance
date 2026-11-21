@@ -1,0 +1,82 @@
+// Round 5 server checks: certificates (Policy 8), session rollover, sign-in method on /me/activity.
+// Run: node --import ./tests/sql-loader.mjs tests/api.certs.test.mjs
+import { makeD1 } from './d1-shim.mjs';
+import worker from '../src/worker.js';
+let pass = 0; const fails = [];
+const ok = (cond, name, extra = '') => { if (cond) pass++; else { fails.push(name); console.log('  ✗', name, extra); } };
+const env = { DB: makeD1(), JWT_SECRET: 'x'.repeat(40), SUPER_ADMIN_EMAIL: 'owner@example.com', SUPER_ADMIN_USERNAME: 'admin', SUPER_ADMIN_PASSWORD: 'Test@12345' };
+const call = async (method, path, { token, body } = {}) => {
+  const r = await worker.fetch(new Request('https://t.test' + path, { method, headers: { 'content-type': 'application/json', 'cf-connecting-ip': '2.2.2.2', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined }), env);
+  let j = null; try { j = await r.clone().json(); } catch {} return { s: r.status, j };
+};
+const login = async (u, p) => (await call('POST', '/api/auth/login', { body: { username: u, password: p } })).j?.token;
+await call('GET', '/api/auth/status');
+const SA = await login('admin', 'Test@12345');
+for (const [name, username, role] of [['HR R5', 'hr5', 'hr'], ['Teacher R5', 'teach5', 'teacher'], ['Admin R5', 'adm5', 'admin']]) await call('POST', '/api/users', { token: SA, body: { name, username, role, password: 'Passw0rd123' } });
+const HR = await login('hr5', 'Passw0rd123'), TE = await login('teach5', 'Passw0rd123'), AD = await login('adm5', 'Passw0rd123');
+const mk = async (name, doj) => (await call('POST', '/api/staff', { token: SA, body: { name, designation: 'TGT', doj, salary_monthly: 30000 } })).j.id;
+const cert = (id, q, t = HR) => call('GET', `/api/staff/${id}/certificate?${q}`, { token: t });
+
+console.log('1. Certificates');
+const A = await mk('Cert Early Leaver', '2026-04-01'), B = await mk('Cert Long Service', '2024-01-10'), C = await mk('Cert Confirmed', '2026-04-01');
+ok((await cert(A, 'type=joining')).s === 200, 'joining letter works for a current teacher');
+const j = (await cert(A, 'type=joining')).j; ok(j.service === null && j.joined_on === '2026-04-01' && j.staff.name === 'Cert Early Leaver', 'joining data is right');
+ok(!JSON.stringify(j).includes('salary'), 'no salary in a certificate');
+ok((await cert(1, 'type=joining')).s === 422, 'no joining date -> refused with a clear message');
+ok((await cert(A, 'type=relieving')).s === 422 && (await cert(A, 'type=experience')).s === 422, 'relieving/experience refused before the teacher has left');
+ok((await cert(A, 'type=bogus')).s === 400, 'unknown type -> 400');
+ok((await call('GET', `/api/staff/${A}/certificate?type=joining`)).s === 401, 'no token -> 401');
+ok((await cert(A, 'type=joining', TE)).s === 403, 'teacher cannot issue certificates');
+ok((await cert(99999, 'type=joining')).s === 404, 'unknown teacher -> 404');
+ok((await call('POST', `/api/staff/${A}/exit`, { token: HR, body: { exit_date: '2026-05-15', reason: 'Personal', checklist: { handover: true, assets_returned: true, formalities: true } } })).s === 200, 'exit recorded (inside probation)');
+const bl = await cert(A, 'type=experience'); ok(bl.s === 422 && bl.j.code === 'POLICY' && /probation/i.test(bl.j.error), 'experience refused inside probation (Policy 8)', JSON.stringify(bl.j));
+ok((await cert(A, 'type=experience&override_reason=Approved%20by%20director', HR)).s === 403, 'HR cannot override');
+ok((await cert(A, 'type=experience&override_reason=ok', AD)).s === 422, 'override reason too short -> 422');
+const ov = await cert(A, 'type=experience&override_reason=Approved%20by%20director', AD); ok(ov.s === 200 && ov.j.probation_override === 'Approved by director', 'Admin override works and is recorded');
+const au = (await call('GET', '/api/audit', { token: SA })).j; ok(au.some((a) => a.action === 'certificate.override' && /Approved by director/.test(a.detail)), 'override is in the audit trail'); ok(au.some((a) => a.action === 'certificate.issue'), 'every certificate is audited');
+const rl = await cert(A, 'type=relieving'); ok(rl.s === 200 && rl.j.service.months === 1 && rl.j.service.days === 14 && rl.j.last_day === '2026-05-15', 'relieving letter has the right service length', JSON.stringify(rl.j.service));
+await call('POST', `/api/staff/${B}/exit`, { token: HR, body: { exit_date: '2026-03-31', reason: 'Moved', checklist: { handover: true, assets_returned: true, formalities: true } } });
+const ex = await cert(B, 'type=experience'); ok(ex.s === 200 && ex.j.service.years === 2 && ex.j.service.months === 2 && ex.j.service.days === 21, 'experience: 2 years 2 months 21 days', JSON.stringify(ex.j.service));
+await call('POST', `/api/staff/${C}/events`, { token: HR, body: { type: 'confirmed', date: '2026-04-20' } });
+await call('POST', `/api/staff/${C}/exit`, { token: HR, body: { exit_date: '2026-05-01', reason: 'x', checklist: { handover: true, assets_returned: true, formalities: true } } });
+ok((await cert(C, 'type=experience')).s === 200, 'a confirmed teacher may get an experience letter even if she left early');
+
+console.log('2. Session rollover');
+ok((await call('GET', '/api/session/rollover', { token: TE })).s === 403, 'teacher cannot see rollover');
+ok((await call('GET', '/api/session/rollover', { token: HR })).s === 403, 'HR cannot see rollover');
+const pv = await call('GET', '/api/session/rollover', { token: AD }); ok(pv.s === 200 && pv.j.next_session_year === 2027 && pv.j.will_create.length === 12 && pv.j.will_create[0] === '2027-04' && pv.j.will_create[11] === '2028-03', 'preview lists the 12 new months', JSON.stringify(pv.j));
+const before = (await call('GET', '/api/report/year', { token: SA })).j;
+ok((await call('POST', '/api/session/rollover', { token: AD, body: {} })).s === 400, 'needs confirm');
+ok((await call('POST', '/api/session/rollover', { token: HR, body: { confirm: true } })).s === 403, 'HR cannot roll over');
+const rr = await call('POST', '/api/session/rollover', { token: AD, body: { confirm: true } }); ok(rr.s === 200 && rr.j.created.length === 12 && rr.j.session_start_year_changed === false, 'rollover creates 12 months');
+const after = (await call('GET', '/api/report/year', { token: SA })).j;
+ok(after.months.length === before.months.length + 12, 'months grew by 12'); ok(before.months.every((m, i) => after.months[i].key === m.key && after.months[i].school_days === m.school_days), 'old months untouched');
+ok(JSON.stringify(after.rows['2026-05']) === JSON.stringify(before.rows['2026-05']), 'old results unchanged'); ok(after.settings.session_start_year === before.settings.session_start_year, 'session year NOT bumped unless asked');
+ok(after.months.find((m) => m.key === '2027-04').school_days > 15, 'new month has an automatic school-day count');
+ok((await call('POST', '/api/session/rollover', { token: AD, body: { confirm: true, bump_session_year: true } })).s === 200, 'a further rollover with bump works');
+ok((await call('GET', '/api/report/year', { token: SA })).j.settings.session_start_year === 2028, 'bump sets session_start_year when asked');
+const h = (await call('POST', '/api/health/run', { token: SA })).j; ok(h.checks.find((c) => c.name === 'Staff and months loaded').status === 'pass', 'health accepts 12 x n months');
+
+console.log('3. Sign-in method on /me/activity');
+const act = (await call('GET', '/api/me/activity', { token: SA })).j; ok(act.has_password === true && act.has_google === false, 'password user: has_password true, no google');
+await call('POST', '/api/users', { token: SA, body: { name: 'Goog Only', email: 'goog@example.com', role: 'teacher' } });
+const gl = (await call('GET', '/api/users', { token: SA })).j.find((x) => x.email === 'goog@example.com'); ok(!!gl, 'google-only user created');
+console.log('5. Access request approval (Round 4 leftover)');
+const addReq = async (email, name) => (await env.DB.prepare('INSERT INTO access_requests (email,name) VALUES (?,?)').bind(email, name).run()).meta.last_row_id;
+const r1 = await addReq('new.hr@school.test', 'New HR'), r2 = await addReq('owner@example.com', 'Dup Owner'), r3 = await addReq('rej@school.test', 'Reject Me');
+ok((await call('PUT', `/api/access-requests/${r1}/decide`, { token: HR, body: { decision: 'approve' } })).s === 403, 'HR cannot decide access requests');
+const bad = await call('PUT', `/api/access-requests/${r1}/decide`, { token: SA, body: { decision: 'approve', role: 'admin' } }); ok(bad.s === 400, 'cannot approve straight to admin');
+ok((await call('PUT', `/api/access-requests/${r1}/decide`, { token: SA, body: { decision: 'approve', role: 'hr', staff_id: 999999 } })).s === 404, 'unknown staff link refused');
+const ap = await call('PUT', `/api/access-requests/${r1}/decide`, { token: SA, body: { decision: 'approve', role: 'hr', staff_id: String(A) } }); ok(ap.s === 200, 'approve works', JSON.stringify(ap.j));
+const nu = (await call('GET', '/api/users', { token: SA })).j.find((x) => x.email === 'new.hr@school.test'); ok(nu && nu.role === 'hr' && nu.staff_id === A && nu.status === 'active', 'approved person exists with role and staff link');
+const dup = await call('PUT', `/api/access-requests/${r2}/decide`, { token: SA, body: { decision: 'approve', role: 'teacher' } }); ok(dup.s === 409 && /already has an account/.test(dup.j.error), 'existing email: clear 409, not a 500', JSON.stringify(dup));
+ok((await call('PUT', `/api/access-requests/${r3}/decide`, { token: SA, body: { decision: 'reject' } })).s === 200, 'reject works');
+ok((await call('PUT', `/api/access-requests/${r3}/decide`, { token: SA, body: { decision: 'reject' } })).s === 404, 'a decided request cannot be decided again');
+const lst = (await call('GET', '/api/access-requests', { token: SA })).j; ok(lst.find((x) => x.id === r1).status === 'approved' && lst.find((x) => x.id === r3).status === 'rejected' && lst.find((x) => x.id === r2).status === 'pending', 'statuses recorded; the failed one stays pending');
+console.log('4. Export data');
+const PR = await (async () => { await call('POST', '/api/users', { token: SA, body: { name: 'Prin R5', username: 'prin5', role: 'principal', password: 'Passw0rd123' } }); return login('prin5', 'Passw0rd123'); })();
+ok((await call('GET', '/api/export/data')).s === 401, 'export needs sign-in'); ok((await call('GET', '/api/export/data', { token: TE })).s === 403 && (await call('GET', '/api/export/data', { token: PR })).s === 403, 'teacher and principal cannot export');
+const eh = await call('GET', '/api/export/data', { token: HR }); ok(eh.s === 200 && eh.j.staff.length > 100 && eh.j.events.length > 0 && Array.isArray(eh.j.leaves), 'HR gets staff, events and leaves');
+ok(eh.j.penalties === null && !JSON.stringify(eh.j).includes('salary_monthly'), 'HR (no salary.view) gets no money'); ok(!JSON.stringify(eh.j).includes('emergency') && !JSON.stringify(eh.j).includes('address') && !JSON.stringify(eh.j).includes('pass_hash'), 'no address, emergency contact or password data');
+const ea = (await call('GET', '/api/export/data', { token: SA })).j; ok(ea.staff.some((s) => s.salary_monthly === 30000) && Array.isArray(ea.penalties), 'Admin gets salary and penalties');
+console.log(`\n${pass} checks passed, ${fails.length} failed ${fails.length ? '❌' : '✅'}`); if (fails.length) { console.log(fails.join('\n')); process.exit(1); }

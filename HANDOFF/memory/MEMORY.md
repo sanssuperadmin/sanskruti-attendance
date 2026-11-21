@@ -39,3 +39,16 @@ Per-month staff roll (backend). Richer My profile (not done in R4). Excel/PDF ex
 - Gotchas: `ev.currentTarget` is null after an `await` (capture the button first). `pkill -f devserver` kills your own shell; use `pkill -f "tests/devserv[e]r.mjs"` in its own call. The preview DB is in memory: restart the server before every `tests/e2e-round4.cjs` run. Re-visiting the same hash does not re-render: `pg.reload()` in tests. `GET /api/settings` is the only way for non-report users to read settings/months/holidays.
 - Rank rules (server): you manage only users of LOWER rank; you cannot grant a right you lack; nobody edits their own rights/role; Super Admin is untouchable. The UI mirrors this but the server decides.
 - Old Settings page's soft month "Locked" checkbox was removed from the UI (use Month close).
+
+## Round 5 additions
+- Done: R5 (Excel, certificates, rollover, Health/Errors/Audit/Backup, profile). 104+50 API checks, 18 Excel, 96 browser. Never opened in real Excel (checked via ExcelJS, openpyxl, LibreOffice).
+- Code map: `public/js/export/excel.js` (pure builder, ExcelJS passed in, tested in Node) and `run.js` (loads ExcelJS from jsDelivr, pinned 4.4.0). Routes `src/routes/{certificates,session,export}.js`. CSS `public/css/pages-reports.css`.
+- Gotchas: `.btn` display overrides the `hidden` attribute (global `[hidden]{display:none!important}` added). Start the preview server and run the e2e in the SAME tool call (background servers die between calls). `tests/devserver.mjs` now applies the real CSP and has a test-only `/__test/sql` hook. Merged title cells clip text: do not merge titles. Bash brace expansion in `for f in a/{x,y}` fails here.
+- Open: Blue Late carry across sessions (owner decision), Hindi toggle, per-month staff roll, Round 6 final QA. Seed teachers have no joining date: certificates need it.
+
+## Round 6 additions
+- Done: final QA (a11y, empty states, contract test, security read). 104+50 API + contract, 82 axe/behaviour browser checks, R5 96, R4 all pass. Release notes: HANDOFF/FINAL-RELEASE-NOTES.md.
+- Code map: `modal()` in `ui.js` handles dialog a11y for all 11 callers; `field()` in `kit.js` auto-links label/for; `empty()` takes optional `kind`. Skip link + table focus fix live in `main.js`.
+- Gotchas: `pkill -f` with its own pattern in the same command line as the test run kills your shell: ALWAYS stop the server in its own tool call. axe-core: `npm i --no-save axe-core@4.10.2`; playwright is at /opt/npm-tools/node_modules. Colour tokens: P/L/HD chip text and `--muted` were darkened for 4.5:1; do not lighten them. Do not use `--focus`/`--blue` as text colour on the lime cell background (fails in light).
+- CSP: no inline scripts or `on*=` attributes allowed any more. Use `data-fb` + `js/img-fallback.js` for image fallbacks, external files for scripts. Style `unsafe-inline` remains (inline styles).
+- Open: Hindi toggle (optional), per-month staff roll, Blue Late carry across sessions (owner), screen-reader and real-device testing.

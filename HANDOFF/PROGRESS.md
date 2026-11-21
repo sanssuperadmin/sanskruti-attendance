@@ -1,4 +1,6 @@
-# Progress after Round 4
-Done: Users & rights, Access requests (+domains, domain rule), Settings (plain words), Calendar, Month close, Penalties, Reports redesign. See CHANGELOG-ROUND-4.md. No backend change. 104 API tests + 72 browser checks pass.
-Not done: richer "My profile" page; clicking Approve on a REAL Google access request (code path uses the tested API, but not clicked through); per-month staff roll (backend).
-Next: Round 5 (see CONTINUE-ROUND-5.md): export, certificates, rollover, Health/Errors/Audit pages. Then Round 6 final QA.
+# Progress after Round 6
+Done: all of Round 6 (see CHANGELOG-ROUND-6.md). The project is release-ready.
+Not done (optional): Hindi/English toggle; per-month staff roll (backend). (CSP 'unsafe-inline' for scripts was removed.)
+Owner decisions open: should Blue Late leftovers carry from March into April of a new session?
+Not verified: real Excel, real Cloudflare, real phone, screen reader, real printing, real Google sign-in.
+Next: owner deploys the patch (see FINAL-RELEASE-NOTES.md), runs the acceptance list, sends screenshots of anything wrong.

@@ -68,6 +68,10 @@ All paths are under the same origin. Send `Authorization: Bearer <token>` except
 | `PUT /api/notifications/read-all` | any signed-in user |
 | `PUT /api/notifications/:id/read` | any signed-in user |
 | `GET /api/backup` | backup.run |
+| `GET /api/staff/:id/certificate?type=experience|relieving|joining[&override_reason=]` | staff.exit (override: admin role) |
+| `GET /api/session/rollover` (preview), `POST /api/session/rollover` `{confirm:true,bump_session_year?}` | settings.edit + admin role |
+| `GET /api/export/data` | reports.export |
+| `GET /api/me/activity` | any signed-in user (now has has_password, has_google) |
 
 
 ## Request bodies (the non-obvious ones)

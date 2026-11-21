@@ -63,6 +63,8 @@ JWT_SECRET (32+ chars), SUPER_ADMIN_EMAIL, SUPER_ADMIN_USERNAME, SUPER_ADMIN_PAS
 - DONE (Round 2): design system, responsive shell, login, profile (4 tabs), PWA, Tapback memoji avatars (public/assets/memojis).
 - DONE (Round 3): role-aware dashboard, attendance register, Leaves, Approvals, Staff directory/profile, teacher self-service. See CHANGELOG-ROUND-3.md.
 - DONE (Round 4): Admin section: Users & rights (rights editor), Access requests + domains + domain rule, Settings (plain-words), Calendar, Month close, Penalties, Reports redesign. No backend change; 104 API tests + 72 browser checks (`tests/e2e-round4.cjs`) pass. See CHANGELOG-ROUND-4.md.
-- NOT DONE: richer "My profile" (Round 2 version still), Excel/PDF export, certificates, session rollover, Health/Errors/Audit pages (Round 5), final QA (Round 6).
-- Backend gaps known: per-month staff roll ("112 on roll" counts every staff row); no certificate endpoint; no session rollover endpoint.
-- Memory: read HANDOFF/memory/MEMORY.md first. To continue, paste HANDOFF/CONTINUE-ROUND-5.md.
+- DONE (Round 5): richer My profile; access-approval fix; Excel export (browser, ExcelJS from jsDelivr, CSV fallback); Deductions tab + print header; Certificates (Policy 8 + admin override); New session rollover; Health / Errors / Audit / Backup pages; browser error reporting. 104 + 50 API checks, 18 Excel checks, 96 browser checks. See CHANGELOG-ROUND-5.md.
+- DONE (Round 6): final QA, no new features, no server change. Accessibility pass (axe-core clean on every page for all roles; accessible dialogs, skip link, labels, contrast), empty-state illustrations, API/permission contract test (`tests/contract.test.mjs`, part of `npm test`), security read-through. See CHANGELOG-ROUND-6.md and FINAL-RELEASE-NOTES.md.
+- NOT DONE: Hindi/English toggle (optional), per-month staff roll (backend), Blue Late carry decision (owner).
+- Backend gaps known: per-month staff roll ("112 on roll" counts every staff row).
+- Memory: read HANDOFF/memory/MEMORY.md first. The project is release-ready; optional extras are in HANDOFF/PROGRESS.md.

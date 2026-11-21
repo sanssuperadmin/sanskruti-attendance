@@ -11,6 +11,9 @@ const env = { DB, JWT_SECRET: 'x'.repeat(40), SUPER_ADMIN_EMAIL: 'owner@example.
   ASSETS: { fetch: async (req) => { let p = new URL(req.url).pathname; if (p === '/') p = '/index.html'; const f = join('public', p);
     if (!existsSync(f)) return new Response('nf', { status: 404 }); const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
     return new Response(readFileSync(f), { headers: { 'content-type': T[extname(f)] || 'application/octet-stream' } }); } } };
+// Local preview only (never deployed): the real CSP from public/_headers, and a SQL hook so browser tests can create rows no screen can (e.g. a Google access request).
+const CSP = (readFileSync('public/_headers', 'utf8').match(/Content-Security-Policy:\s*(.+)/) || [])[1];
 http.createServer(async (rq, rs) => { const chunks = []; for await (const c of rq) chunks.push(c);
+  if (rq.url === '/__test/sql' && rq.method === 'POST') { try { const { sql, params = [] } = JSON.parse(Buffer.concat(chunks).toString()); DB.raw.prepare(sql).run(...params); rs.writeHead(200); rs.end('ok'); } catch (e) { rs.writeHead(400); rs.end(e.message); } return; }
   const r = await worker.fetch(new Request('http://localhost:8787' + rq.url, { method: rq.method, headers: rq.headers, body: ['GET', 'HEAD'].includes(rq.method) ? undefined : Buffer.concat(chunks) }), env);
-  rs.writeHead(r.status, Object.fromEntries(r.headers)); rs.end(Buffer.from(await r.arrayBuffer())); }).listen(8787, () => console.log('ready'));
+  rs.writeHead(r.status, { ...Object.fromEntries(r.headers), ...(CSP && !rq.url.startsWith('/api/') ? { 'content-security-policy': CSP } : {}) }); rs.end(Buffer.from(await r.arrayBuffer())); }).listen(8787, () => console.log('ready'));
