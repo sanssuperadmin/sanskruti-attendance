@@ -49,7 +49,7 @@ Keys: attendance.view, attendance.mark, leave.apply, leave.approve, staff.view, 
 ## Key response shapes
 - `GET /api/me` → `{ user:{id,username,name,email,role,staff_id,avatar_url,perms:[...]}, staff:null|{...profile}, unread:number }`
 - `POST /api/auth/login` → `{ token, user }`
-- `GET /api/report/year` → `{ settings:{key:value...}, staff:[{id,name,designation,doj,active,status,salary_monthly?}], months:[{key:'2026-04',school_days,calendar_days,locked,closed}], rows:{ '2026-04': { '<staffId>': null | { L,BL,HD,AA, fwd,blTotal,blDed,carry, aaDed,sandwichDed,hdExtra, calActual,actual, clExcess,sandwich, dedDays, penalty?,perDay?,salaryDed? (only with salary.view), remarks, submitted, source:'daily'|'manual' } } }, holidays:[{date,occasion}] }`  (`null` = no data for that teacher/month)
+- `GET /api/report/year` → `{ settings:{key:value...}, staff:[{id,name,designation,doj,active,status,salary_monthly?}], months:[{key:'2026-04',school_days,calendar_days,locked,closed,on_roll (month-end active staff count)}], rows:{ '2026-04': { '<staffId>': null | { L,BL,HD,AA, fwd,blTotal,blDed,carry, aaDed,sandwichDed,hdExtra, calActual,actual, clExcess,sandwich, dedDays, penalty?,perDay?,salaryDed? (only with salary.view), remarks, submitted, source:'daily'|'manual' } } }, holidays:[{date,occasion}] }`  (`null` = no data for that teacher/month)
 - `GET /api/report/staff/:id` → `{ staff, events:[{type,date,detail,by_user}], leaves:[...], months:[{key,school_days,closed,row}] }`
 - `GET /api/attendance?month=YYYY-MM` → `{ '<staffId>': { 'YYYY-MM-DD': 'P|L|HD|BL|AA' } }`
 - Staff `status`: `probation | active | notice | left`. Event types: hired, confirmed, designation_change, transfer, notice_given, left, rejoined, warning, note.
@@ -65,6 +65,7 @@ JWT_SECRET (32+ chars), SUPER_ADMIN_EMAIL, SUPER_ADMIN_USERNAME, SUPER_ADMIN_PAS
 - DONE (Round 4): Admin section: Users & rights (rights editor), Access requests + domains + domain rule, Settings (plain-words), Calendar, Month close, Penalties, Reports redesign. No backend change; 104 API tests + 72 browser checks (`tests/e2e-round4.cjs`) pass. See CHANGELOG-ROUND-4.md.
 - DONE (Round 5): richer My profile; access-approval fix; Excel export (browser, ExcelJS from jsDelivr, CSV fallback); Deductions tab + print header; Certificates (Policy 8 + admin override); New session rollover; Health / Errors / Audit / Backup pages; browser error reporting. 104 + 50 API checks, 18 Excel checks, 96 browser checks. See CHANGELOG-ROUND-5.md.
 - DONE (Round 6): final QA, no new features, no server change. Accessibility pass (axe-core clean on every page for all roles; accessible dialogs, skip link, labels, contrast), empty-state illustrations, API/permission contract test (`tests/contract.test.mjs`, part of `npm test`), security read-through. See CHANGELOG-ROUND-6.md and FINAL-RELEASE-NOTES.md.
-- NOT DONE: Hindi/English toggle (optional), per-month staff roll (backend), Blue Late carry decision (owner).
-- Backend gaps known: per-month staff roll ("112 on roll" counts every staff row).
-- Memory: read HANDOFF/memory/MEMORY.md first. The project is release-ready; optional extras are in HANDOFF/PROGRESS.md.
+- DONE (Round 7): month-end staff-on-roll counts derived from joining dates and hire/exit/rejoin history; dashboard and month/year reports show the count, including CSV export. No D1 migration. See HANDOFF/CHANGELOG-ROUND-7.md.
+- NOT DONE: optional Hindi/English toggle; Blue Late carry decision (owner). Production deploy pending Cloudflare Wrangler authentication.
+- Backend gaps known: none identified in this round.
+- Memory: read HANDOFF/memory/MEMORY.md first. Code is ready for release; deploy after Cloudflare authorization.

@@ -1,11 +1,14 @@
 import { json, need } from '../lib/http.js';
 import { loadYear } from '../lib/data.js';
+import { monthlyStaffRoll } from '../lib/staff-roll.js';
 const hideMoney = (rows) => Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, r && { ...r, perDay: undefined, salaryDed: undefined, penalty: undefined }]));
 export default {
   'GET /api/report/year': [['reports.view', 'attendance.view'], async (req, env, u) => {
     const y = await loadYear(env), sal = u.perms.has('salary.view');
+    const lifecycle = (await env.DB.prepare("SELECT staff_id,type,date,id FROM staff_events WHERE type IN ('hired','left','rejoined') ORDER BY date,id").all()).results;
+    const onRoll = monthlyStaffRoll(y.staff, lifecycle, y.months);
     return json({ settings: y.S, staff: y.staff.map((s) => ({ id: s.id, name: s.name, designation: s.designation, doj: s.doj, active: s.active, status: s.status, ...(sal ? { salary_monthly: s.salary_monthly } : {}) })),
-      months: y.months.map((m) => ({ ...m, school_days: y.calc[m.key].school_days, calendar_days: y.calc[m.key].calendar_days, closed: !!y.calc[m.key].closed })),
+      months: y.months.map((m, index) => ({ ...m, school_days: y.calc[m.key].school_days, calendar_days: y.calc[m.key].calendar_days, closed: !!y.calc[m.key].closed, on_roll: onRoll[index] })),
       rows: Object.fromEntries(Object.entries(y.calc).map(([k, v]) => [k, sal ? v.rows : hideMoney(v.rows)])), holidays: y.holidays });
   }],
   'GET /api/report/staff/:id': [null, async (req, env, u, p) => { // one person's complete track record

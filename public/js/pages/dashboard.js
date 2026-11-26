@@ -17,7 +17,7 @@ export default async function (el, ctx) {
   const rows = Object.entries(data.rows[cur.key] || {}).filter(([, r]) => r), sum = (k) => rows.reduce((a, [, r]) => a + (r[k] || 0), 0);
   const byId = Object.fromEntries(data.staff.map((s) => [s.id, s])), nameOf = (id) => byId[id]?.name || 'Unknown';
   const pctOf = (m) => { const r = Object.values(data.rows[m.key]).filter(Boolean); return r.length ? (r.reduce((a, x) => a + x.actual, 0) / r.length / m.school_days) * 100 : null; };
-  const curPct = pctOf(cur), onRoll = data.staff.filter((s) => s.active && s.status !== 'left').length;
+  const curPct = pctOf(cur), onRoll = cur.on_roll ?? data.staff.filter((s) => s.active && s.status !== 'left' && (!s.doj || s.doj <= todayISO())).length;
   const money = can('salary.view');
   const worst = rows.map(([id, r]) => ({ id, ded: r.blDed + r.aaDed + r.L + r.HD / 2, r })).filter((w) => w.ded > 0).sort((a, b) => b.ded - a.ded).slice(0, 5);
   const S = data.settings, today = todayISO(), mm = today.slice(5, 7);

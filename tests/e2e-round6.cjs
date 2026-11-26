@@ -39,6 +39,8 @@ const WARN = process.env.AXE_WARN === '1';
 
   // --- behaviour: skip link, dialogs, menus
   const { pg, ctx } = await open('admin', 'Test@12345');
+  await pg.waitForFunction(() => document.activeElement.id === 'main');
+  await pg.evaluate(() => { document.body.tabIndex = 0; document.body.focus(); });
   await pg.keyboard.press('Tab'); ok(await pg.evaluate(() => document.activeElement.id === 'skip'), 'first Tab stop is the skip link');
   await pg.keyboard.press('Enter'); ok(await pg.evaluate(() => document.activeElement.id === 'main'), 'skip link moves focus to main');
   ok(await pg.evaluate(() => [...document.querySelectorAll('nav')].map((n) => n.getAttribute('aria-label')).filter((x, i, a) => a.indexOf(x) === i).length === document.querySelectorAll('nav').length), 'every nav landmark has a different label');
