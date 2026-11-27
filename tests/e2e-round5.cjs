@@ -1,7 +1,7 @@
 // Round 5 browser check (real Chromium, real Worker, your 112 teachers). Start the preview first (fresh each run):
 //   node --import ./tests/sql-loader.mjs tests/devserver.mjs
 // Run: NODE_PATH=<playwright> EXCELJS_FILE=<path to exceljs.min.js> node tests/e2e-round5.cjs /tmp
-const { chromium } = require('playwright'); const fs = require('fs'); const B = 'http://localhost:8787', S = process.argv[2] || '/tmp';
+const { chromium } = require('playwright'); const fs = require('fs'); const B = process.env.E2E_BASE || 'http://localhost:8787', S = process.argv[2] || '/tmp';
 const XL = process.env.EXCELJS_FILE || '/tmp/xl/node_modules/exceljs/dist/exceljs.min.js'; fs.mkdirSync(S + '/shots', { recursive: true });
 const api = async (p, m = 'GET', b, t) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'content-type': 'application/json', ...(t ? { authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 const sql = (q, params = []) => fetch(B + '/__test/sql', { method: 'POST', body: JSON.stringify({ sql: q, params }) });

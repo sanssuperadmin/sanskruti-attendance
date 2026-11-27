@@ -1,4 +1,4 @@
-const { chromium } = require('playwright'); const B = 'http://localhost:8787', S = process.argv[2]; const log = (...a) => console.log(...a);
+const { chromium } = require('playwright'); const B = process.env.E2E_BASE || 'http://localhost:8787', S = process.argv[2]; const log = (...a) => console.log(...a);
 (async () => {
   const browser = await chromium.launch();
   const login = async (user, pass, vp) => { const c = await browser.newContext({ viewport: vp || { width: 1280, height: 800 } }), pg = await c.newPage(); pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message));

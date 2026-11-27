@@ -47,13 +47,13 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good 
 
 function renderShell() {
   const u = getUser(), first = esc((u.name || 'there').split(' ')[0]), links = allowed();
-  let lastG = ''; const navHtml = links.map((n) => { const h = n.g && n.g !== lastG ? `<div class="grp">${n.g}</div>` : ''; lastG = n.g || lastG; return `${h}<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t}</span></a>`; }).join('');
+  let lastG = ''; const navHtml = links.map((n) => { const h = n.g && n.g !== lastG ? `<div class="grp">${n.g}</div>` : ''; lastG = n.g || lastG; return `${h}<a href="#/${n.k}" data-k="${n.k}" aria-label="${esc(n.t)}">${icon(n.i)}<span>${n.t}</span></a>`; }).join('');
   document.getElementById('app').innerHTML = `<button type="button" class="skip" id="skip">Skip to main content</button><div class="app${localStorage.getItem('sideCompact') === '1' ? ' compact' : ''}">
    <aside class="side"><div class="logo"><img src="/assets/logo.svg" alt=""><div><b>Sanskruti</b><small>Staff attendance</small></div><button type="button" class="side-toggle" id="sideTog" aria-label="Collapse sidebar" aria-pressed="false">${icon('left', 16)}</button></div>
      <nav class="nav" aria-label="Main menu">${navHtml}</nav>
      <a class="me" href="#/profile">${avatar(u.name || 'User', 38, u.avatar_url)}<span><b>${esc(u.name || '')}</b><small>${esc((u.role || '').replace('_', ' '))}</small></span></a></aside>
    <div class="main-col">
-    <header class="top"><div class="hello">${avatar(u.name || 'User', 38, u.avatar_url)}<b class="wave-name">${greeting()}, ${first} <span class="wave" aria-hidden="true">👋</span></b></div>
+    <header class="top"><div class="hello">${avatar(u.name || 'User', 38, u.avatar_url)}<b class="wave-name">${greeting()}, ${first} <span class="wave" aria-hidden="true">${icon('sun', 16)}</span></b></div>
       <div class="pill" id="pill"></div>
       <div class="tools"><button type="button" class="search-btn" id="searchBtn" aria-label="Search pages and staff (Ctrl K)" aria-keyshortcuts="Control+K Meta+K">${icon('search', 17)}<span>Search…</span><kbd aria-hidden="true">Ctrl K</kbd></button><div class="pop"><button class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">${icon('bell')}<span class="dot" id="dot" hidden></span></button><div class="menu" id="bellMenu" hidden></div></div>
         <div class="pop"><button class="icon-btn" id="acct" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" style="padding:0;overflow:hidden">${avatar(u.name || 'User', 40, u.avatar_url)}</button><div class="menu" id="acctMenu" hidden style="width:min(260px,92vw)"></div></div></div></header>

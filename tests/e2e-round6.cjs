@@ -1,7 +1,7 @@
 // Round 6 browser check: axe-core accessibility scan of every page per role + dialog/skip-link behaviour.
 // Start the preview first IN THE SAME TOOL CALL: node --import ./tests/sql-loader.mjs tests/devserver.mjs &
 // Run: NODE_PATH=/opt/npm-tools/node_modules node tests/e2e-round6.cjs   (needs `npm i --no-save axe-core@4.10.2`)
-const { chromium } = require('playwright'); const fs = require('fs'); const B = 'http://localhost:8787';
+const { chromium } = require('playwright'); const fs = require('fs'); const B = process.env.E2E_BASE || 'http://localhost:8787';
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const api = async (p, m = 'GET', b, t) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'content-type': 'application/json', ...(t ? { authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : (fail++, console.log('FAIL ' + m)); };
