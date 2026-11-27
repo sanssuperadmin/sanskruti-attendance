@@ -2,7 +2,7 @@
 Keep this file short and true. Append new facts at the bottom. Nothing secret goes here.
 
 ## Project
-Sanskruti attendance / leave / HR app for Sanskruti – An English Medium School (CBSE, Pawargarh, Ashok Nagar, M.P.). Cloudflare Worker + D1, repo `sanssuperadmin/sanskruti-attendance`, live at https://sanskruti-attendance.sanskruti.workers.dev. Plain ES modules, no framework, no build step.
+Sanskruti attendance / leave / HR app for Sanskruti – An English Medium School (CBSE, Pawargarh, Ashok Nagar, M.P.). React 19 + TypeScript + Vite frontend; Cloudflare Worker + D1 backend, repo `sanssuperadmin/sanskruti-attendance`, live at https://sanskruti-attendance.sanskruti.workers.dev. React builds static assets into `dist/`; legacy feature screens are mounted through a React adapter while being migrated.
 
 ## The owner (how to work with them)
 - Not a developer. Deploys by GitHub website + Cloudflare dashboard only. GitHub browser upload refuses more than 100 files at once: ship a **patch zip** (changed files only) as well as the full zip, and say which folders to drag in. Memojis (60 files) are already in the repo from Round 2.

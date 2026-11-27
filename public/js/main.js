@@ -97,7 +97,7 @@ function showPalette() {
   openPalette({ pages: allowed().map((n) => ({ k: n.k, i: n.i, t: n.t, g: n.g })), staff: can('staff.view') && ctx.data ? ctx.data.staff.map((x) => ({ id: x.id, name: x.name, designation: x.designation })) : [],
     actions: [{ t: dark() ? 'Switch to light mode' : 'Switch to dark mode', i: dark() ? 'sun' : 'moon', run: () => setTheme(dark() ? 'light' : 'dark') }, { t: 'Sign out', i: 'out', run: signOut }] });
 }
-if (!window.__palKey) { window.__palKey = true; addEventListener('keydown', (e) => { if (!hasToken() || !shell) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable; if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) { if (document.querySelector('.modal')) return; e.preventDefault(); showPalette(); } }); }
+if (!window.__SANSKRUTI_REACT__ && !window.__palKey) { window.__palKey = true; addEventListener('keydown', (e) => { if (!hasToken() || !shell) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable; if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) { if (document.querySelector('.modal')) return; e.preventDefault(); showPalette(); } }); }
 const setDot = (n) => { const d = document.getElementById('dot'); if (d) { d.hidden = !n; d.textContent = n > 9 ? '9+' : n; } };
 
 function fail(el, e, retry) {
@@ -133,7 +133,9 @@ let sent = 0;
 const reportErr = (message, stack) => { if (!hasToken() || sent >= 5 || !message || /Cannot reach the server|ResizeObserver|Script error/i.test(message)) return; sent++; api('/errors', 'POST', { route: location.hash, message: String(message), stack: String(stack || '') }).catch(() => {}); };
 addEventListener('error', (e) => reportErr(e.message, e.error?.stack));
 addEventListener('unhandledrejection', (e) => reportErr(e.reason?.message || e.reason, e.reason?.stack));
-addEventListener('hashchange', route);
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => getTheme() === 'auto' && applyTheme());
+if (!window.__SANSKRUTI_REACT__) {
+  addEventListener('hashchange', route);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => getTheme() === 'auto' && applyTheme());
+  route();
+}
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-route();
