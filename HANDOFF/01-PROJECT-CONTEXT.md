@@ -66,7 +66,9 @@ JWT_SECRET (32+ chars), SUPER_ADMIN_EMAIL, SUPER_ADMIN_USERNAME, SUPER_ADMIN_PAS
 - DONE (Round 5): richer My profile; access-approval fix; Excel export (browser, ExcelJS from jsDelivr, CSV fallback); Deductions tab + print header; Certificates (Policy 8 + admin override); New session rollover; Health / Errors / Audit / Backup pages; browser error reporting. 104 + 50 API checks, 18 Excel checks, 96 browser checks. See CHANGELOG-ROUND-5.md.
 - DONE (Round 6): final QA, no new features, no server change. Accessibility pass (axe-core clean on every page for all roles; accessible dialogs, skip link, labels, contrast), empty-state illustrations, API/permission contract test (`tests/contract.test.mjs`, part of `npm test`), security read-through. See CHANGELOG-ROUND-6.md and FINAL-RELEASE-NOTES.md.
 - DONE (Round 7): month-end staff-on-roll counts derived from joining dates and hire/exit/rejoin history; dashboard and month/year reports show the count, including CSV export. No D1 migration. See HANDOFF/CHANGELOG-ROUND-7.md.
+- DONE (Round 8): App-wide visual refresh with evergreen/ivory design tokens, photo-led sign-in, refreshed dashboard and shared operations surfaces, responsive header/nav, dark-mode palette, accessible compact-nav labels, and offline shell cache version 8.
 - NOT DONE: optional Hindi/English toggle; Blue Late carry decision (owner).
-- Production: Round 7 deployed to https://sanskruti-attendance.sanskrutischool.workers.dev from commit `f7a8b9f`; browser sign-in page verified. See HANDOFF/CHANGELOG-ROUND-7.md.
+- Production: Round 8 deployed from commit `dd6f152`, Worker version `fd032b4d-1d93-43cb-aaef-b2a58afc61a1`; live sign-in page verified at https://sanskruti-attendance.sanskrutischool.workers.dev.
+- Tests: `npm test` and JS syntax checks passed; browser smoke checks passed for sign-in, dashboard, attendance, staff, reports, calendar, users, and settings at desktop/mobile sizes. Playwright E2E scripts could not run because `playwright` is not installed in this workspace.
 - Backend gaps known: none identified in this round.
-- Memory: read HANDOFF/memory/MEMORY.md first. Round 7 is deployed; optional extras are in HANDOFF/PROGRESS.md.
+- Memory: read HANDOFF/memory/MEMORY.md first. Round 8 is deployed; optional extras are in HANDOFF/PROGRESS.md.
