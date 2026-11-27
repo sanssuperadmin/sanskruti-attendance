@@ -1,4 +1,4 @@
-const { chromium } = require('playwright'); const B = 'http://localhost:8787', S = process.argv[2];
+const { chromium } = require('playwright'); const B = process.env.E2E_BASE || 'http://localhost:8787', S = process.argv[2];
 const api = async (p, m = 'GET', b, t) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'content-type': 'application/json', ...(t ? { authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 (async () => {
   const adm = (await api('/auth/login', 'POST', { username: 'admin', password: 'Test@12345' })).j.token;

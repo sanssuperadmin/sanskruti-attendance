@@ -73,6 +73,8 @@ All paths are under the same origin. Send `Authorization: Bearer <token>` except
 | `GET /api/export/data` | reports.export |
 | `GET /api/me/activity` | any signed-in user (now has has_password, has_google) |
 
+## Year report response
+`GET /api/report/year` returns `months[]` with `on_roll`, the active staff headcount at the end of each month. It is calculated from joining dates and hired/left/rejoined lifecycle events; the existing attendance policy calculations and salary-permission filtering are unchanged.
 
 ## Request bodies (the non-obvious ones)
 - `PUT /api/attendance` `{staff_id,date,code}`; code `''` clears. `POST /api/attendance/bulk` `{date,code?='P'}` marks all active staff where blank (refuses Sundays/holidays).

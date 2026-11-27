@@ -31,7 +31,8 @@ export default async function (app) {
       <small style="color:#9a9ec4">© ${new Date().getFullYear()} Sanskruti – An English Medium School</small>
     </section>
     <section class="form-side"><form id="f" novalidate>
-      <div class="greet"><div class="face">${avatar('Sanskruti welcome', 64)}<span class="hand" aria-hidden="true">👋</span></div>
+      <div class="form-kicker"><span aria-hidden="true"></span>STAFF WORKSPACE</div>
+      <div class="greet"><div class="face" aria-hidden="true"><span class="monogram">S</span><span class="online-dot"></span></div>
         <div><h1>${needsSetup ? 'Set up the first admin' : greeting() + '!'}</h1><p class="muted">${needsSetup ? 'This account will manage everything.' : 'Sign in to the staff portal.'}</p></div></div>
       ${note}
       ${google && !needsSetup ? '<a class="btn ghost block" href="/api/auth/google/start">Continue with Google</a><p class="muted" style="text-align:center">or use your username</p>' : ''}
@@ -52,7 +53,6 @@ export default async function (app) {
     box.innerHTML = have.map((n) => `<span style="background-image:url(/assets/photos/${n}.jpg)"></span>`).join(''); box.dataset.n = have.length; box.hidden = false; });
   const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
   f.querySelector('[data-eye]').onclick = (e) => { const i = f.querySelector('#password'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.target.textContent = show ? 'Hide' : 'Show'; e.target.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); };
-  f.username.focus();
   f.onsubmit = async (e) => {
     e.preventDefault(); err.textContent = '';
     const d = Object.fromEntries(new FormData(f));

@@ -1,7 +1,7 @@
 // Round 6 browser check: axe-core accessibility scan of every page per role + dialog/skip-link behaviour.
 // Start the preview first IN THE SAME TOOL CALL: node --import ./tests/sql-loader.mjs tests/devserver.mjs &
 // Run: NODE_PATH=/opt/npm-tools/node_modules node tests/e2e-round6.cjs   (needs `npm i --no-save axe-core@4.10.2`)
-const { chromium } = require('playwright'); const fs = require('fs'); const B = 'http://localhost:8787';
+const { chromium } = require('playwright'); const fs = require('fs'); const B = process.env.E2E_BASE || 'http://localhost:8787';
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const api = async (p, m = 'GET', b, t) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'content-type': 'application/json', ...(t ? { authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : (fail++, console.log('FAIL ' + m)); };
@@ -39,6 +39,8 @@ const WARN = process.env.AXE_WARN === '1';
 
   // --- behaviour: skip link, dialogs, menus
   const { pg, ctx } = await open('admin', 'Test@12345');
+  await pg.waitForFunction(() => document.activeElement.id === 'main');
+  await pg.evaluate(() => { document.body.tabIndex = 0; document.body.focus(); });
   await pg.keyboard.press('Tab'); ok(await pg.evaluate(() => document.activeElement.id === 'skip'), 'first Tab stop is the skip link');
   await pg.keyboard.press('Enter'); ok(await pg.evaluate(() => document.activeElement.id === 'main'), 'skip link moves focus to main');
   ok(await pg.evaluate(() => [...document.querySelectorAll('nav')].map((n) => n.getAttribute('aria-label')).filter((x, i, a) => a.indexOf(x) === i).length === document.querySelectorAll('nav').length), 'every nav landmark has a different label');

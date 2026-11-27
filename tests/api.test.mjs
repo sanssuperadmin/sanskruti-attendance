@@ -70,6 +70,7 @@ ok((await call('POST', '/api/attendance/bulk', { token: HR2, body: { date: '2026
 for (const [d, c] of [['2026-11-11', 'L'], ['2026-11-12', 'BL'], ['2026-11-13', 'BL'], ['2026-11-14', 'BL'], ['2026-11-16', 'AA']]) await call('PUT', '/api/attendance', { token: HR2, body: { staff_id: 5, date: d, code: c } });
 ok((await call('PUT', '/api/attendance', { token: HR2, body: { staff_id: 5, date: '2026-11-17', code: 'ZZ' } })).s === 400, 'bad code refused'); ok((await call('PUT', '/api/attendance', { token: HR2, body: { staff_id: 5, date: 'nope', code: 'P' } })).s === 400, 'bad date refused');
 let y = (await call('GET', '/api/report/year', { token: SA })).j, r5 = y.rows['2026-11']['5'];
+ok(y.months.length > 0 && y.months.every((m) => Number.isInteger(m.on_roll) && m.on_roll >= 0), 'year report includes a non-negative on-roll headcount for every month');
 ok(r5.L === 1 && r5.BL === 3 && r5.blDed === 1 && r5.AA === 1 && r5.aaDed === 2, 'Nov: 1 leave, 3 BL -> 1 day, 1 AA -> 2 days', JSON.stringify(r5));
 ok(r5.actual === 19 - 1 - 1 - 2 || r5.actual === (y.months.find((m) => m.key === '2026-11').school_days - 4), 'actual days formula'); ok(r5.fwd === y.rows['2026-10']['5'].carry, 'BL carry from October');
 ok(r5.perDay === Math.round(30000 / 30 * 100) / 100 && r5.salaryDed === Math.round((1 + 1 + 2) * (30000 / 30) * 100) / 100, 'rupee deduction = days x per-day', JSON.stringify([r5.perDay, r5.salaryDed]));

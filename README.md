@@ -1,6 +1,6 @@
 # Sanskruti Attendance (Cloudflare, free plan)
 
-**Stack:** Cloudflare Workers (API + static hosting) · D1 (database) · no frameworks, no build step.
+**Stack:** React 19 + TypeScript + Vite (static SPA) · Cloudflare Workers API + static assets · D1 (database). The production UI builds into `dist/`; `npm run deploy` builds it before publishing.
 
 ## Deploy (all free, no domain needed)
 ```
@@ -19,9 +19,11 @@ Open the URL → first screen creates the admin account. Local test: `npm run db
 |---|---|
 | Policy formulas (BL, AA, CL, sandwich) | `src/lib/policy.js` |
 | Policy numbers (3 BL, 2 days AA…) | Settings page (database) |
-| Colours / roundness | `public/css/tokens.css` |
-| Layout / cards | `public/css/layout.css`, `components.css` |
-| Each screen | `public/js/pages/<name>.js` |
+| React shell, routes, session | `src/app.tsx`, `src/app-shell.tsx` |
+| Shared React components | `src/portal-ui.tsx`, `src/navigation.ts` |
+| Login experience | `src/auth-page.tsx` |
+| Colours / roundness | `public/css/tokens.css`, `public/css/react-migration.css` |
+| Existing operations screens | `public/js/pages/<name>.js` (mounted by the React compatibility adapter) |
 | Icons / avatars | `public/js/icons.js`, `public/js/avatar.js` |
 | API endpoints | `src/routes/<name>.js` |
 | Tables | `db/schema.sql` |
@@ -31,4 +33,4 @@ Open the URL → first screen creates the admin account. Local test: `npm run db
 Workers free = 100k requests/day, D1 free = 5 GB. Password hashing cost is `ITER` in `src/lib/auth.js` – lower it if login hits the 10 ms CPU limit.
 
 ## Local preview (no Cloudflare needed)
-`node --import ./tests/sql-loader.mjs tests/devserver.mjs` then open http://localhost:8787 (login admin / Test@12345). Data lives in memory only.
+Run `npm run dev:api` for the in-memory API on port 8787 and `npm run dev` for the React app on port 3000 (it proxies `/api` to the local API). The seeded preview login is admin / Test@12345; preview data lives in memory only.

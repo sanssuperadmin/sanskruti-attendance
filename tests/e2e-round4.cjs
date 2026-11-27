@@ -1,6 +1,6 @@
 // Round 4 browser check. Needs the local preview running: node --import ./tests/sql-loader.mjs tests/devserver.mjs
 // Run: node tests/e2e-round4.cjs /tmp   (screenshots go to <dir>/shots)
-const { chromium } = require('playwright'); const B = 'http://localhost:8787', S = process.argv[2] || '/tmp';
+const { chromium } = require('playwright'); const B = process.env.E2E_BASE || 'http://localhost:8787', S = process.argv[2] || '/tmp';
 const api = async (p, m = 'GET', b, t) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'content-type': 'application/json', ...(t ? { authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 const out = []; const ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {

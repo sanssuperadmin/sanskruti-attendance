@@ -2,7 +2,7 @@
 Keep this file short and true. Append new facts at the bottom. Nothing secret goes here.
 
 ## Project
-Sanskruti attendance / leave / HR app for Sanskruti – An English Medium School (CBSE, Pawargarh, Ashok Nagar, M.P.). Cloudflare Worker + D1, repo `sanssuperadmin/sanskruti-attendance`, live at https://sanskruti-attendance.sanskruti.workers.dev. Plain ES modules, no framework, no build step.
+Sanskruti attendance / leave / HR app for Sanskruti – An English Medium School (CBSE, Pawargarh, Ashok Nagar, M.P.). React 19 + TypeScript + Vite frontend; Cloudflare Worker + D1 backend, repo `sanssuperadmin/sanskruti-attendance`, live at https://sanskruti-attendance.sanskruti.workers.dev. React builds static assets into `dist/`; legacy feature screens are mounted through a React adapter while being migrated.
 
 ## The owner (how to work with them)
 - Not a developer. Deploys by GitHub website + Cloudflare dashboard only. GitHub browser upload refuses more than 100 files at once: ship a **patch zip** (changed files only) as well as the full zip, and say which folders to drag in. Memojis (60 files) are already in the repo from Round 2.
@@ -32,7 +32,11 @@ R1 backend (policy engine = Excel, 657 teacher-months parity). R2 UI shell, logi
 - spell-ui / GSAP / Lottie / Spline: not usable (React or outside scripts blocked by CSP). Only CSS ideas borrowed.
 
 ## Open items
-Per-month staff roll (backend). Richer My profile (not done in R4). Excel/PDF export, certificates, rollover, Health/Audit (R5). Final QA (R6). School photos 1-3.jpg and coloured header.png (owner optional). Real-device and real-Cloudflare testing.
+Blue Late carry across sessions (owner decision), optional Hindi/English toggle, real-device and screen-reader verification.
+
+## Round 7 additions
+- `/api/report/year` returns `months[].on_roll`, the end-of-month active staff count derived from joining dates plus hired/left/rejoined events. The value flows into the dashboard and report summaries; no schema migration is required.
+- `src/lib/staff-roll.js` owns this calculation; `tests/staff-roll.test.mjs` covers month boundaries, future hires, exits, rejoining, and legacy records.
 
 ## Round 4 additions
 - Code map: `public/js/pages/{admin-users,admin-access,calendar,month-close,penalties,settings,report}.js`, CSS `public/css/pages-admin.css`. NAV items with `g: 'Admin'` get a sidebar heading (main.js).

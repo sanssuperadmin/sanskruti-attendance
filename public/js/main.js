@@ -47,13 +47,13 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good 
 
 function renderShell() {
   const u = getUser(), first = esc((u.name || 'there').split(' ')[0]), links = allowed();
-  let lastG = ''; const navHtml = links.map((n) => { const h = n.g && n.g !== lastG ? `<div class="grp">${n.g}</div>` : ''; lastG = n.g || lastG; return `${h}<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t}</span></a>`; }).join('');
+  let lastG = ''; const navHtml = links.map((n) => { const h = n.g && n.g !== lastG ? `<div class="grp">${n.g}</div>` : ''; lastG = n.g || lastG; return `${h}<a href="#/${n.k}" data-k="${n.k}" aria-label="${esc(n.t)}">${icon(n.i)}<span>${n.t}</span></a>`; }).join('');
   document.getElementById('app').innerHTML = `<button type="button" class="skip" id="skip">Skip to main content</button><div class="app${localStorage.getItem('sideCompact') === '1' ? ' compact' : ''}">
    <aside class="side"><div class="logo"><img src="/assets/logo.svg" alt=""><div><b>Sanskruti</b><small>Staff attendance</small></div><button type="button" class="side-toggle" id="sideTog" aria-label="Collapse sidebar" aria-pressed="false">${icon('left', 16)}</button></div>
      <nav class="nav" aria-label="Main menu">${navHtml}</nav>
      <a class="me" href="#/profile">${avatar(u.name || 'User', 38, u.avatar_url)}<span><b>${esc(u.name || '')}</b><small>${esc((u.role || '').replace('_', ' '))}</small></span></a></aside>
    <div class="main-col">
-    <header class="top"><div class="hello">${avatar(u.name || 'User', 38, u.avatar_url)}<b class="wave-name">${greeting()}, ${first} <span class="wave" aria-hidden="true">👋</span></b></div>
+    <header class="top"><div class="hello">${avatar(u.name || 'User', 38, u.avatar_url)}<b class="wave-name">${greeting()}, ${first} <span class="wave" aria-hidden="true">${icon('sun', 16)}</span></b></div>
       <div class="pill" id="pill"></div>
       <div class="tools"><button type="button" class="search-btn" id="searchBtn" aria-label="Search pages and staff (Ctrl K)" aria-keyshortcuts="Control+K Meta+K">${icon('search', 17)}<span>Search…</span><kbd aria-hidden="true">Ctrl K</kbd></button><div class="pop"><button class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">${icon('bell')}<span class="dot" id="dot" hidden></span></button><div class="menu" id="bellMenu" hidden></div></div>
         <div class="pop"><button class="icon-btn" id="acct" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" style="padding:0;overflow:hidden">${avatar(u.name || 'User', 40, u.avatar_url)}</button><div class="menu" id="acctMenu" hidden style="width:min(260px,92vw)"></div></div></div></header>
@@ -97,7 +97,7 @@ function showPalette() {
   openPalette({ pages: allowed().map((n) => ({ k: n.k, i: n.i, t: n.t, g: n.g })), staff: can('staff.view') && ctx.data ? ctx.data.staff.map((x) => ({ id: x.id, name: x.name, designation: x.designation })) : [],
     actions: [{ t: dark() ? 'Switch to light mode' : 'Switch to dark mode', i: dark() ? 'sun' : 'moon', run: () => setTheme(dark() ? 'light' : 'dark') }, { t: 'Sign out', i: 'out', run: signOut }] });
 }
-if (!window.__palKey) { window.__palKey = true; addEventListener('keydown', (e) => { if (!hasToken() || !shell) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable; if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) { if (document.querySelector('.modal')) return; e.preventDefault(); showPalette(); } }); }
+if (!window.__SANSKRUTI_REACT__ && !window.__palKey) { window.__palKey = true; addEventListener('keydown', (e) => { if (!hasToken() || !shell) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable; if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) { if (document.querySelector('.modal')) return; e.preventDefault(); showPalette(); } }); }
 const setDot = (n) => { const d = document.getElementById('dot'); if (d) { d.hidden = !n; d.textContent = n > 9 ? '9+' : n; } };
 
 function fail(el, e, retry) {
@@ -133,7 +133,9 @@ let sent = 0;
 const reportErr = (message, stack) => { if (!hasToken() || sent >= 5 || !message || /Cannot reach the server|ResizeObserver|Script error/i.test(message)) return; sent++; api('/errors', 'POST', { route: location.hash, message: String(message), stack: String(stack || '') }).catch(() => {}); };
 addEventListener('error', (e) => reportErr(e.message, e.error?.stack));
 addEventListener('unhandledrejection', (e) => reportErr(e.reason?.message || e.reason, e.reason?.stack));
-addEventListener('hashchange', route);
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => getTheme() === 'auto' && applyTheme());
+if (!window.__SANSKRUTI_REACT__) {
+  addEventListener('hashchange', route);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => getTheme() === 'auto' && applyTheme());
+  route();
+}
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-route();

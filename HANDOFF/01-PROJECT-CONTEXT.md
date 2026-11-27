@@ -31,7 +31,8 @@ Circular: report 7:30 AM; uniform mandatory (Rs 50/day penalty otherwise); schoo
 `P` present, `L` full-day leave, `HD` half day, `BL` blue late, `AA` absent without information. A blank working day counts as present. History months Apr-Oct 2026 have only monthly totals (`monthly_manual`); Nov onwards use daily marks.
 
 ## Architecture
-- `public/` static site (served free by Workers Assets). `src/` the API Worker. `db/` schema, migrations, seed. `tests/` Excel parity + 96 end-to-end API checks on a local SQLite stand-in for D1.
+- React 19 + TypeScript + Vite front end (source in `src/*.tsx`, built static assets in `dist/`) served by Cloudflare Workers Assets. The Worker API remains in `src/worker.js`; `db/` owns schema, migrations, seed. `tests/` covers Excel parity, API contracts and a local SQLite stand-in for D1.
+- `src/legacy-page.tsx` is a compatibility adapter for the existing feature screens in `public/js/pages/`. The React shell, login, session, navigation, menus and shared theme are React; the legacy screen modules continue to use the same secured API until they are migrated individually.
 - Server owns ALL calculations (`src/lib/policy.js`). The browser never re-implements formulas; it shows `rows` returned by `/api/report/year`.
 - Database upgrades itself on the first request (`src/lib/initdb.js`, migrations in `db/migrations/NNN_*.sql`, ALTER/CREATE only, never destructive). New migration = new file + register in `MIGRATIONS` + bump the Health check automatically.
 - Session: Bearer token in `Authorization` header (stored in `localStorage` as `token`; user JSON as `user`). Token is revoked by `token_version`. Google sign-in redirects to `/#/login?token=...` (handled in `pages/login.js`).
@@ -49,7 +50,7 @@ Keys: attendance.view, attendance.mark, leave.apply, leave.approve, staff.view, 
 ## Key response shapes
 - `GET /api/me` → `{ user:{id,username,name,email,role,staff_id,avatar_url,perms:[...]}, staff:null|{...profile}, unread:number }`
 - `POST /api/auth/login` → `{ token, user }`
-- `GET /api/report/year` → `{ settings:{key:value...}, staff:[{id,name,designation,doj,active,status,salary_monthly?}], months:[{key:'2026-04',school_days,calendar_days,locked,closed}], rows:{ '2026-04': { '<staffId>': null | { L,BL,HD,AA, fwd,blTotal,blDed,carry, aaDed,sandwichDed,hdExtra, calActual,actual, clExcess,sandwich, dedDays, penalty?,perDay?,salaryDed? (only with salary.view), remarks, submitted, source:'daily'|'manual' } } }, holidays:[{date,occasion}] }`  (`null` = no data for that teacher/month)
+- `GET /api/report/year` → `{ settings:{key:value...}, staff:[{id,name,designation,doj,active,status,salary_monthly?}], months:[{key:'2026-04',school_days,calendar_days,locked,closed,on_roll (month-end active staff count)}], rows:{ '2026-04': { '<staffId>': null | { L,BL,HD,AA, fwd,blTotal,blDed,carry, aaDed,sandwichDed,hdExtra, calActual,actual, clExcess,sandwich, dedDays, penalty?,perDay?,salaryDed? (only with salary.view), remarks, submitted, source:'daily'|'manual' } } }, holidays:[{date,occasion}] }`  (`null` = no data for that teacher/month)
 - `GET /api/report/staff/:id` → `{ staff, events:[{type,date,detail,by_user}], leaves:[...], months:[{key,school_days,closed,row}] }`
 - `GET /api/attendance?month=YYYY-MM` → `{ '<staffId>': { 'YYYY-MM-DD': 'P|L|HD|BL|AA' } }`
 - Staff `status`: `probation | active | notice | left`. Event types: hired, confirmed, designation_change, transfer, notice_given, left, rejoined, warning, note.
@@ -65,6 +66,11 @@ JWT_SECRET (32+ chars), SUPER_ADMIN_EMAIL, SUPER_ADMIN_USERNAME, SUPER_ADMIN_PAS
 - DONE (Round 4): Admin section: Users & rights (rights editor), Access requests + domains + domain rule, Settings (plain-words), Calendar, Month close, Penalties, Reports redesign. No backend change; 104 API tests + 72 browser checks (`tests/e2e-round4.cjs`) pass. See CHANGELOG-ROUND-4.md.
 - DONE (Round 5): richer My profile; access-approval fix; Excel export (browser, ExcelJS from jsDelivr, CSV fallback); Deductions tab + print header; Certificates (Policy 8 + admin override); New session rollover; Health / Errors / Audit / Backup pages; browser error reporting. 104 + 50 API checks, 18 Excel checks, 96 browser checks. See CHANGELOG-ROUND-5.md.
 - DONE (Round 6): final QA, no new features, no server change. Accessibility pass (axe-core clean on every page for all roles; accessible dialogs, skip link, labels, contrast), empty-state illustrations, API/permission contract test (`tests/contract.test.mjs`, part of `npm test`), security read-through. See CHANGELOG-ROUND-6.md and FINAL-RELEASE-NOTES.md.
-- NOT DONE: Hindi/English toggle (optional), per-month staff roll (backend), Blue Late carry decision (owner).
-- Backend gaps known: per-month staff roll ("112 on roll" counts every staff row).
-- Memory: read HANDOFF/memory/MEMORY.md first. The project is release-ready; optional extras are in HANDOFF/PROGRESS.md.
+- DONE (Round 7): month-end staff-on-roll counts derived from joining dates and hire/exit/rejoin history; dashboard and month/year reports show the count, including CSV export. No D1 migration. See HANDOFF/CHANGELOG-ROUND-7.md.
+- DONE (Round 8): App-wide visual refresh with evergreen/ivory design tokens, photo-led sign-in, refreshed dashboard and shared operations surfaces, responsive header/nav, dark-mode palette, accessible compact-nav labels, and offline shell cache version 8.
+- DONE (Round 9 foundation): React 19 + TypeScript + Vite app shell, login/Google callback/session/logout, permission-filtered desktop/mobile navigation, command search, account/notification menus, lavender theme, Worker `dist/` assets build, and PWA cache v10. Existing operational screens are preserved through a React compatibility adapter; convert their internals to native React components in follow-up migrations. Validation: typecheck, existing API/policy/contract tests, Vite build and browser role/login/logout checks pass.
+- NOT DONE: optional Hindi/English toggle; Blue Late carry decision (owner).
+- Production: Round 8 deployed from commit `dd6f152`, Worker version `fd032b4d-1d93-43cb-aaef-b2a58afc61a1`; live sign-in page verified at https://sanskruti-attendance.sanskrutischool.workers.dev.
+- Tests: `npm test` and JS syntax checks passed; browser smoke checks passed for sign-in, dashboard, attendance, staff, reports, calendar, users, and settings at desktop/mobile sizes. Playwright E2E scripts could not run because `playwright` is not installed in this workspace.
+- Backend gaps known: none identified in this round.
+- Memory: read HANDOFF/memory/MEMORY.md first. Round 8 is deployed; optional extras are in HANDOFF/PROGRESS.md.
