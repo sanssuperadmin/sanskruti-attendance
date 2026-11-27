@@ -14,7 +14,8 @@
 ## Verification
 - `npm test`: passing — 10 staff-roll checks, 657 Excel-parity teacher-months, 105 API checks, 50 certificate/API checks, and route-contract check.
 - Excel workbook suite: 18 checks passed. Chromium: Round 3A and 3B passed together on a shared local database; Round 4 passed; Round 5 passed 96/96; Round 6 passed 86/86 with no serious/critical axe violations.
-- `wrangler whoami` reports that Cloudflare is not authenticated in this workspace. No production deployment has been made; deployment and a fresh live-link verification are pending Cloudflare authorization.
+- Production deploy succeeded from commit `f7a8b9f`. Wrangler version ID: `469cc6a6-48f0-4c0c-acf2-02ebb78d4d2e`.
+- Live browser verification passed at https://sanskruti-attendance.sanskrutischool.workers.dev/#/login; the sign-in page rendered with the expected title and labeled controls.
 
 ## Manual check after release
 1. Open Reports → Month report and confirm “Staff on roll” beside “Teachers recorded.”
