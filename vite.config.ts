@@ -6,6 +6,7 @@ export default defineConfig({
   publicDir: 'public',
   server: {
     host: '0.0.0.0',
+    allowedHosts: ['sb-4on0z3ght5lm.vercel.run'],
     port: 3000,
     strictPort: true,
     proxy: {
