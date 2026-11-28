@@ -88,7 +88,7 @@ export function createWorld(canvas, data, opts = {}) {
 
   // --- month columns (one rounded bar per month, height = attendance %) ------
   const months = data.months || [];
-  const barGeo = new THREE.RoundedBoxGeometry(0.74, 1, 0.74, 3, 0.06);
+  const barGeo = new RoundedBoxGeometry(0.74, 1, 0.74, 3, 0.06);
   const barMeshes = [], labelTiles = [];
   months.forEach((m, i) => {
     const band = bandOf(m.pct);
