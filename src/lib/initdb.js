@@ -6,8 +6,20 @@ import { hashPassword } from './auth.js';
 export const MIGRATIONS = [[2, m002]];
 export const split = (sql) => sql.split(/;\s*\n/).map((s) => s.trim()).filter((s) => s && !/^(--[^\n]*\s*)+$/.test(s));
 const benign = /duplicate column name|already exists/i;
-const ready = new WeakMap();
-export const ensureDb = (env) => { if (!ready.has(env.DB)) ready.set(env.DB, run(env).catch((e) => { ready.delete(env.DB); throw e; })); return ready.get(env.DB); };
+// D1 handles may be shared across requests, but unresolved promises are request-scoped.
+const ready = new WeakSet();
+const initializing = new WeakSet();
+export async function ensureDb(env) {
+  const db = env.DB;
+  while (!ready.has(db)) {
+    if (!initializing.has(db)) {
+      initializing.add(db);
+      try { await run(env); ready.add(db); return; }
+      finally { initializing.delete(db); }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 15));
+  }
+}
 
 async function run(env) {
   const has = (n) => env.DB.prepare("SELECT 1 x FROM sqlite_master WHERE type='table' AND name=?").bind(n).first();

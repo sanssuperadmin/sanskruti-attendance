@@ -42,14 +42,21 @@ export default async function (app) {
       <button class="btn lime block" id="go" style="min-height:48px">${needsSetup ? 'Create account and sign in' : 'Sign in'}</button>
       <p class="muted" style="text-align:center">Forgot your password? Ask the school admin to reset it.</p>
     </form></section></div>`;
-  // show school photos only for files that exist (/assets/photos/1.jpg, 2.jpg, 3.jpg)
-  Promise.all([1, 2, 3].map((n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(n); i.onerror = () => ok(0); i.src = `/assets/photos/${n}.jpg`; }))).then((r) => {
-    const have = r.filter(Boolean), box = document.getElementById('photos'); if (!box) return;
-    if (!have.length) { const names = ['Anita Sharma', 'Rahul Verma', 'Pooja Patel', 'Imran Khan', 'Neha Joshi', 'Amit Rao'];
-      box.className = 'feat'; box.innerHTML = `<div class="stack">${names.map((n) => `<span>${avatar(n, 46)}</span>`).join('')}</div>
-        <div class="chip-row"><span>Mark a whole day in a few taps</span><span>Leave requests and approvals</span><span>Monthly records, ready to download</span></div>`; box.hidden = false; return; }
-    if (!have.length) return;
-    box.innerHTML = have.map((n) => `<span style="background-image:url(/assets/photos/${n}.jpg)"></span>`).join(''); box.dataset.n = have.length; box.hidden = false; });
+  const schoolPhotos = [
+    { src: '/assets/photos/Sanskriti School Values Backdrop.jpg', alt: 'Sanskruti School values and learning' },
+    { src: '/assets/photos/Sanskruti School_ World-Class Education.jpg', alt: 'Sanskruti School campus and student' },
+  ];
+  Promise.all(schoolPhotos.map((photo) => new Promise((ok) => { const image = new Image(); image.onload = () => ok(photo); image.onerror = () => ok(null); image.src = photo.src; }))).then((results) => {
+    const available = results.filter(Boolean), box = document.getElementById('photos'); if (!box) return;
+    if (!available.length) {
+      box.className = 'feat'; box.removeAttribute('aria-hidden');
+      box.innerHTML = '<div class="chip-row"><span>Mark a whole day in a few taps</span><span>Leave requests and approvals</span><span>Monthly records, ready to download</span></div>';
+      box.hidden = false; return;
+    }
+    box.setAttribute('aria-label', 'Sanskruti School photographs');
+    box.innerHTML = available.map((photo) => `<span><img src="${photo.src}" alt="${esc(photo.alt)}" loading="lazy"></span>`).join('');
+    box.dataset.n = available.length; box.hidden = false;
+  });
   const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
   f.querySelector('[data-eye]').onclick = (e) => { const i = f.querySelector('#password'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.target.textContent = show ? 'Hide' : 'Show'; e.target.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); };
   f.username.focus();

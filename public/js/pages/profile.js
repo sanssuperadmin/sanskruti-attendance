@@ -15,12 +15,13 @@ const TABS = [['overview', 'Overview'], ['security', 'Security'], ['activity', '
 export default async function (el, ctx) {
   const me = ctx.me || (ctx.me = await api('/me')), u = me.user, staff = me.staff;
   let tab = (new URLSearchParams(location.hash.split('?')[1] || '').get('tab')) || 'overview';
+  if (!TABS.some(([key]) => key === tab)) tab = 'overview';
   const draw = async () => {
     el.innerHTML = `<div class="hero">${avatar(u.name, 84, u.avatar_url)}<div style="flex:1;min-width:200px"><h2>${esc(u.name)}</h2>
       <p>${esc(u.email || u.username)}</p><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><span class="badge lime">${ROLE[u.role] || esc(u.role)}</span>${staff?.designation ? `<span class="badge">${esc(staff.designation)}</span>` : ''}</div></div></div>
-      <div class="tabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" data-t="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+      <div class="tabs" role="tablist" aria-label="Profile sections">${TABS.map(([k, t]) => `<button role="tab" id="profile-tab-${k}" data-t="${k}" aria-controls="profile-pane" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${t}</button>`).join('')}</div><div id="profile-pane" role="tabpanel" aria-labelledby="profile-tab-${tab}" tabindex="0"></div>`;
     el.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', '#/profile?tab=' + tab); draw(); }));
-    const pane = el.querySelector('#pane'); await ({ overview, security, activity, prefs }[tab] || overview)(pane);
+    const pane = el.querySelector('#profile-pane'); await ({ overview, security, activity, prefs }[tab] || overview)(pane);
   };
 
   async function overview(p) {
@@ -35,8 +36,9 @@ export default async function (el, ctx) {
         <form id="nm" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><input name="name" value="${esc(u.name)}" aria-label="Your name" maxlength="80" style="flex:1;min-width:160px"><button class="btn lime">Save name</button></form></div>
       <div class="card s6"><h3>Staff record</h3>${staff ? `<dl class="kv" style="margin-top:14px">${row('Designation', esc(staff.designation))}${row('Wing', esc(staff.wing))}${row('Employee code', esc(staff.employee_code))}${row('Status', esc(SB[staff.status] || staff.status))}${row('Joined', fd(staff.doj))}${staff.confirmation_date ? row('Confirmed', fd(staff.confirmation_date)) : ''}${row('Phone', esc(staff.phone))}${staff.salary_monthly != null ? row('Monthly salary', '₹' + Number(staff.salary_monthly).toLocaleString('en-IN')) : ''}</dl>${recLink ? `<a class="btn ghost" style="margin-top:12px" href="${recLink}">Open full record</a>` : ''}`
         : '<div class="empty"><b>Not linked to a staff record</b>Admin accounts are separate from the teacher list. An admin can link one if you also teach.</div>'}</div>
-      <div class="card s6"><h3>What you can do</h3><p class="muted" style="margin:4px 0 10px">Set by your role (${ROLE[u.role] || esc(u.role)}) and by the school admin.</p>${canDo.length ? `<ul class="rights-list">${canDo.map((x) => `<li>${icon('check', 14)} ${RIGHTS[x]}</li>`).join('')}</ul>` : '<span class="muted">No rights yet.</span>'}</div>
-      <div class="card s6"><h3>What you cannot do</h3><p class="muted" style="margin:4px 0 10px">Ask the school admin if you need any of these.</p>${cannot.length ? `<ul class="rights-list off">${cannot.map((x) => `<li>${RIGHTS[x]}</li>`).join('')}</ul>` : '<span class="muted">Nothing: you have every right.</span>'}</div></div>`;
+      <details class="card s12 profile-access"><summary><span><b>Access &amp; permissions</b><small>Set by your role (${ROLE[u.role] || esc(u.role)}) and the school admin</small></span><span class="badge lime">${canDo.length} granted</span><span class="badge">${cannot.length} not granted</span></summary>
+        <div class="permission-grid"><section><h3>Granted</h3><p class="muted" style="margin:4px 0 10px">You can use these tools.</p>${canDo.length ? `<ul class="rights-list">${canDo.map((x) => `<li>${icon('check', 14)} ${RIGHTS[x]}</li>`).join('')}</ul>` : '<span class="muted">No rights yet.</span>'}</section>
+        <section><h3>Not granted</h3><p class="muted" style="margin:4px 0 10px">Ask the school admin if you need access.</p>${cannot.length ? `<ul class="rights-list off">${cannot.map((x) => `<li>${RIGHTS[x]}</li>`).join('')}</ul>` : '<span class="muted">You have every available right.</span>'}</section></div></details></div>`;
     p.querySelector('#nm').onsubmit = async (e) => { e.preventDefault(); const n = e.target.name.value.trim(); if (!n) return toast('Enter your name');
       try { await api('/me', 'PUT', { name: n }); u.name = n; localStorage.setItem('user', JSON.stringify({ ...JSON.parse(localStorage.getItem('user') || '{}'), name: n })); toast('Name saved'); location.reload(); } catch (x) { toast(x.message); } };
   }

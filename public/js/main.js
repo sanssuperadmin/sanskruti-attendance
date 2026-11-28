@@ -48,9 +48,11 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good 
 
 function renderShell() {
   const u = getUser(), first = esc((u.name || 'there').split(' ')[0]), links = allowed();
-  let lastG = ''; const navHtml = links.map((n) => { const h = n.g && n.g !== lastG ? `<div class="grp">${n.g}</div>` : ''; lastG = n.g || lastG; return `${h}<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t}</span></a>`; }).join('');
-  document.getElementById('app').innerHTML = `<button type="button" class="skip" id="skip">Skip to main content</button><div class="app${localStorage.getItem('sideCompact') === '1' ? ' compact' : ''}">
-   <aside class="side"><div class="logo"><img src="/assets/logo.svg" alt=""><div><b>Sanskruti</b><small>Staff attendance</small></div><button type="button" class="side-toggle" id="sideTog" aria-label="Collapse sidebar" aria-pressed="false">${icon('left', 16)}</button></div>
+  const primaryKeys = new Set(['dashboard', 'daily', 'approvals', 'staff', 'report']);
+  const primaryLinks = links.filter((n) => primaryKeys.has(n.k));
+  const navHtml = primaryLinks.map((n) => `<a href="#/${n.k}" data-k="${n.k}">${icon(n.i)}<span>${n.t}</span></a>`).join('');
+  document.getElementById('app').innerHTML = `<button type="button" class="skip" id="skip">Skip to main content</button><div class="app">
+   <aside class="side"><div class="logo"><img src="/assets/logo.svg" alt="Sanskruti school logo"><div><b>Sanskruti</b><small>Staff attendance</small></div></div>
      <nav class="nav" aria-label="Main menu">${navHtml}</nav>
      <a class="me" href="#/profile">${avatar(u.name || 'User', 38, u.avatar_url)}<span><b>${esc(u.name || '')}</b><small>${esc((u.role || '').replace('_', ' '))}</small></span></a></aside>
    <div class="main-col">
@@ -71,9 +73,6 @@ function wireMenus() {
   // Scrollable tables must be reachable by keyboard (arrow keys scroll them once focused)
   const fixWraps = () => document.querySelectorAll('.tablewrap:not([tabindex])').forEach((w) => { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Table, scrolls sideways'); });
   new MutationObserver(fixWraps).observe(document.getElementById('main'), { childList: true, subtree: true }); fixWraps();
-  const app = document.querySelector('.app'), tog = document.getElementById('sideTog');
-  const setC = (c) => { app.classList.toggle('compact', c); tog.setAttribute('aria-pressed', String(c)); tog.setAttribute('aria-label', c ? 'Expand sidebar' : 'Collapse sidebar'); try { localStorage.setItem('sideCompact', c ? '1' : '0'); } catch {} };
-  setC(app.classList.contains('compact')); tog.onclick = () => setC(!app.classList.contains('compact'));
   document.querySelectorAll('.nav a').forEach((a) => { a.title = a.textContent.trim(); });
   document.getElementById('searchBtn').onclick = showPalette;
   document.getElementById('skip').onclick = () => { const m = document.getElementById('main'); m.focus(); m.scrollIntoView({ block: 'start' }); };
@@ -86,7 +85,7 @@ function wireMenus() {
       document.getElementById('readAll')?.addEventListener('click', async () => { await api('/notifications/read-all', 'PUT'); setDot(0); bm.hidden = true; });
     } catch (x) { bm.innerHTML = `<div class="empty"><b>Could not load notifications</b>${esc(x.message)}</div>`; } };
   ac.onclick = () => { const open = am.hidden; closeAll(); am.hidden = !open; ac.setAttribute('aria-expanded', String(open)); if (!open) return; const t = getTheme();
-    const inBar = new Set(tabs().map((n) => n.k));
+    const inBar = new Set((matchMedia('(max-width: 820px)').matches ? tabs() : allowed().filter((n) => ['dashboard', 'daily', 'approvals', 'staff', 'report'].includes(n.k))).map((n) => n.k));
     am.innerHTML = `<a href="#/profile">${icon('user', 18)} My profile</a>${allowed().filter((n) => n.k !== 'profile' && !inBar.has(n.k)).map((n) => `<a href="#/${n.k}">${icon(n.i, 18)} ${n.t}</a>`).join('')}<button id="thm">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', 18)} ${document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'} mode</button>
       ${isInstalled() ? '' : `<button class="install ${pwa.prompt ? 'show' : ''}" id="inst">${icon('phone', 18)} Install app</button>`}<button id="so" style="color:var(--red)">${icon('out', 18)} Sign out</button>`;
     am.querySelector('#thm').onclick = () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); am.hidden = true; };

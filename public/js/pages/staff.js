@@ -15,7 +15,7 @@ export default async function (el, ctx) {
   let all; try { all = await api('/staff'); } catch (x) { el.querySelector('#out').innerHTML = `<div class="card empty"><b>Could not load staff</b>${esc(x.message)}<br><button class="btn" id="rt" style="margin-top:8px">Try again</button></div>`; el.querySelector('#rt').onclick = () => import('./staff.js').then((m) => m.default(el, ctx)); return; }
   const out = el.querySelector('#out');
   const draw = () => {
-    const q = st.q.toLowerCase(), list = all.filter((s) => (!st.status || s.status === st.status) && (st.status || s.status !== 'left' || false || true) && (!st.des || s.designation === st.des) && (!q || [s.name, s.phone, s.employee_code, s.email].some((v) => (v || '').toLowerCase().includes(q))));
+    const q = st.q.toLowerCase(), list = all.filter((s) => (!st.status || s.status === st.status) && (!st.des || s.designation === st.des) && (!q || [s.name, s.phone, s.employee_code, s.email].some((v) => (v || '').toLowerCase().includes(q))));
     el.querySelector('#cnt').textContent = `${list.length} of ${all.length}`;
     if (!list.length) { out.innerHTML = `<div class="card">${empty('No staff match', 'Try clearing the search or filters')}</div>`; return; }
     out.innerHTML = st.view === 'cards' ? `<div class="grid">${list.map((s) => `<a class="card s3 hov pcard" href="#/staff/${s.id}" style="opacity:${s.status === 'left' ? .6 : 1}"><div class="row">${avatar(s.name, 46, s.photo_url)}<div style="min-width:0"><b>${esc(s.name)}</b><div class="muted">${esc(s.designation || 'Designation?')}${s.wing ? ' · ' + esc(s.wing) : ''}</div></div></div><div class="row muted" style="padding:0">Joined ${fdate(s.doj)}<span class="spacer"></span>${statusBadge(s.status)}</div></a>`).join('')}</div>`
