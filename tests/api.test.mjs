@@ -18,6 +18,9 @@ const SA = await login('admin', 'Test@12345'); ok(!!SA, 'super admin login (user
 const me = (await call('GET', '/api/me', { token: SA })).j; ok(me.user.role === 'super_admin' && me.user.perms.length === 20, 'super admin has all 20 rights');
 ok((await call('GET', '/api/staff')).s === 401, 'no token -> 401'); ok((await call('GET', '/api/staff', { token: 'a.b' })).s === 401, 'bad token -> 401');
 ok((await call('POST', '/api/auth/setup', { body: { username: 'x', password: 'Abcdefg1' } })).s === 403, 'setup blocked once users exist');
+const concurrent = { ...env, DB: makeD1() };
+await Promise.all([ensureDb(concurrent), ensureDb(concurrent)]);
+ok(concurrent.DB.raw.prepare('SELECT MAX(version) v FROM schema_version').get().v === 2, 'concurrent initialization completes without sharing a request promise');
 
 console.log('2. Brute-force lock');
 for (let i = 0; i < 5; i++) await call('POST', '/api/auth/login', { body: { username: 'ghost', password: 'nope' }, ip: '9.9.9.9' });
