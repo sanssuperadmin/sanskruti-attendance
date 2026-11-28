@@ -37,7 +37,7 @@ export const getTheme = () => localStorage.getItem('theme') || 'auto';
 export function applyTheme(t = getTheme()) {
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0c0d24' : '#14153a');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0b0f1d' : '#f2f4fa');
 }
 export function setTheme(t) { localStorage.setItem('theme', t); applyTheme(t); }
 export const timeAgo = (iso) => { if (!iso) return 'never'; const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z'), s = (Date.now() - d) / 1000;

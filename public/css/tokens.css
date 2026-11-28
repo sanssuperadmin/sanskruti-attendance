@@ -1,19 +1,35 @@
-/* Design tokens – restyle the whole app from here. Dark theme = same names, new values. */
+/* Design tokens – restyle the whole app from here. Dark theme = same names, new values.
+   Round 9: light-first Clean SaaS palette (school blue), deep-slate dark mode. */
 :root{
-  --bg:#eef0f5;--surface:#fff;--surface-2:#f6f7fb;--line:#e3e5ee;--ink:#14153a;--muted:#5f6380;
-  --navy:#14153a;--navy-2:#232560;--lime:#d9f245;--lime-ink:#2c3300;--lime-soft:#f0f8bd;
-  --green:#23c16b;--blue:#3b6ff5;--orange:#ff9f43;--yellow:#ffd84d;--red:#ef4b50;--purple:#2a1a8a;
-  --focus:#3b6ff5;--r-lg:22px;--r-md:14px;--r-sm:10px;
-  --shadow:0 1px 2px rgba(20,21,58,.05),0 8px 24px rgba(20,21,58,.06);--shadow-lg:0 24px 60px rgba(20,21,58,.18);
-  --ease:cubic-bezier(.2,.8,.2,1);--side:248px;--top:68px;
+  --side:264px; --top:64px;
+  --bg:#f2f4fa;--surface:#ffffff;--surface-2:#edf0f8;--line:#e2e6f0;--ink:#131a30;--muted:#5b6478;
+  --navy:#131c3f;--navy-2:#1c2650;--brand:#2f6bff;--brand-2:#6a4dff;--brand-soft:#e9efff;
+  --lime:#d9f245;--lime-ink:#2c3300;--lime-soft:#f2f9c4;
+  --green:#0a8a4a;--blue:#2f6bff;--orange:#e8830c;--yellow:#c98a04;--red:#dc2d4e;--purple:#6a4dff;
+  --focus:#2f6bff;--r-lg:18px;--r-md:12px;--r-sm:8px;
+  --shadow:0 1px 2px rgba(19,26,48,.05),0 6px 20px -6px rgba(19,26,48,.07);
+  --shadow-lg:0 16px 48px -12px rgba(19,26,48,.18);
+  --glow:0 0 0 1px rgba(47,107,255,.25),0 10px 28px -10px rgba(47,107,255,.35);
+  --glow:0 0 0 1px rgba(47,107,255,.22),0 10px 28px -10px rgba(47,107,255,.30);
+  --ease:cubic-bezier(.2,.8,.2,1);
   /* attendance cell colours */
-  --c-P-bg:#dcf8e8;--c-P:#087535;--c-L-bg:#ffe8cc;--c-L:#9a5000;--c-HD-bg:#fff3bd;--c-HD:#7a6000;--c-BL-bg:#dce7ff;--c-BL:#1c47c4;--c-AA-bg:#ffdcde;--c-AA:#c0242a;
+  --c-P-bg:#dcf6e7;--c-P:#0a8a4a;--c-L-bg:#fdeed3;--c-L:#b25e09;--c-HD-bg:#ece9fe;--c-HD:#6a4dff;
+  --c-BL-bg:#dceffc;--c-BL:#0e7fd6;--c-AA-bg:#fde6ea;--c-AA:#d92d4e;
   color-scheme:light;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif}
 :root[data-theme=dark]{
-  --bg:#0c0d24;--surface:#16183a;--surface-2:#1d2049;--line:#2b2e5c;--ink:#eceefb;--muted:#9a9ec4;
-  --lime-soft:#2c3310;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);--focus:#8fa8ff;
-  --c-P-bg:#12361f;--c-P:#59e08e;--c-L-bg:#3d2a10;--c-L:#ffb361;--c-HD-bg:#3a3411;--c-HD:#ffe074;--c-BL-bg:#1b2a5c;--c-BL:#9db8ff;--c-AA-bg:#4a1b20;--c-AA:#ff9094;
+  --bg:#0b0f1d;--surface:#131a2c;--surface-2:#1a2238;--line:#252e49;--ink:#e9edf9;--muted:#8d96b3;
+  --navy:#0a0e1c;--navy-2:#161d36;--brand:#5b8cff;--brand-2:#8b7bff;--brand-soft:rgba(91,140,255,.14);
+  --lime:#d9f245;--lime-ink:#23300a;--lime-soft:#2c3310;
+  --green:#4ade80;--blue:#6a97ff;--orange:#fbbf24;--yellow:#f5c542;--red:#fb7185;--purple:#a78bfa;
+  --focus:#7c9bff;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.55);
+  --shadow-lg:0 24px 60px -12px rgba(0,0,0,.6);
+  --glow:0 0 0 1px rgba(91,140,255,.35),0 12px 36px -12px rgba(91,140,255,.45);
+  --glow:0 0 0 1px rgba(91,140,255,.30),0 12px 36px -12px rgba(91,140,255,.40);
+  --c-P-bg:rgba(74,222,128,.13);--c-P:#4ade80;--c-L-bg:rgba(251,191,36,.13);--c-L:#fbbf24;
+  --c-HD-bg:rgba(167,139,250,.15);--c-HD:#c4b5fd;--c-BL-bg:rgba(96,165,250,.14);--c-BL:#93c5fd;
+  --c-AA-bg:rgba(251,113,133,.14);--c-AA:#fda4af;
   color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
