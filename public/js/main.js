@@ -16,6 +16,7 @@ const NAV = [
   { k: 'leaves', i: 'doc', t: 'Leaves', p: ['leave.apply'], tab: 'own' },
   { k: 'staff', i: 'users', t: 'Staff', p: ['staff.view'], data: true, tab: true },
   { k: 'report', i: 'doc', t: 'Reports', p: ['reports.view'], data: true },
+  { k: 'campus3d', i: 'sparkle', t: '3D Campus', p: ['reports.view', 'attendance.view'], data: true },
   { k: 'my-profile-data', i: 'shield', t: 'My record', p: ['self.view'], own: true },
   { k: 'admin-users', i: 'users', t: 'Users & rights', p: ['users.manage'], g: 'Admin' },
   { k: 'admin-access', i: 'shield', t: 'Access requests', p: ['access.approve'], g: 'Admin' },
